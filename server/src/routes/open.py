@@ -1,9 +1,10 @@
-
-from fastapi import APIRouter, Depends, HTTPException, Header, Response
+from fastapi import APIRouter, HTTPException
 
 open_router = APIRouter()
 from pydantic import BaseModel as pyBaseModel
-from ..lib.database import db, Bookmark
+from ..lib.database import db, Bookmark, Tag
+
+from peewee import SQL, ModelSelect, fn
 
 class bookMarkItem(pyBaseModel):
     id  : int
@@ -13,19 +14,50 @@ class bookMarkItem(pyBaseModel):
     title : str
     tags : list[str]
 
+class tagItem(pyBaseModel) :
+    id : int
+    name : str
+    count : int
+
 @open_router.get("/bookmarks", response_model=list[bookMarkItem])
-def get_bookmarks():
+def get_bookmarks(tags: str | None = None, logic : str | None = None):
+    logic = 'AND' if logic is None else logic.upper()
+
+    if logic not in ['AND', 'OR'] :
+        raise HTTPException(400, f"Bad query parameter `logic` = {logic}")
+
+    tag_query : ModelSelect[Tag] | None  = None
+    if tags is not None :
+        tag_list = tags.split(',')
+        if logic == 'OR' :
+            tag_query = Tag.select(Tag.bkm_id).filter(Tag.name.in_(tag_list)).distinct()
+        else :
+            tag_query = Tag.select(Tag.bkm_id).where(Tag.name.in_(tag_list)).group_by(Tag.bkm_id).having(fn.count(Tag.tid) == len(tag_list))
+
+    query = Bookmark.select()
+    if tag_query is not None :
+        query = query.where(Bookmark.bid.in_(tag_query))
     with db.atomic() :
-        bookmarks = list(Bookmark.select().order_by(Bookmark.title))
+        bookmarks = list(query.order_by(Bookmark.date_created.desc()))
     return [
         {'id' : b.bid,
          'url' : b.url,
          'description' : b.description,
          'title' : b.title,
          'date_created' : b.date_created.isoformat(),
-         'tags':[t.name for t in b.tags]} for b in bookmarks
+         'tags':[t.name for t in b.tags]} for b in bookmarks # type: ignore
     ]
 
-@open_router.get("/tags")
+@open_router.get("/tags", response_model=list[tagItem])
 def get_tags() :
-    return "Something"  
+    tag_count = fn.COUNT(Tag.name)
+
+    with db.atomic() :
+        tags =   list(Tag.select(Tag.name, tag_count.alias('count'))
+                .group_by(Tag.name)
+                .order_by(SQL('count').desc())
+                )
+
+    return [{'id' : index,
+             'name' : t.name,
+             'count' : t.count} for index, t in enumerate(tags)] # type: ignore

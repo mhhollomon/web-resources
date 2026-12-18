@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
-from peewee import (ForeignKeyField, SqliteDatabase, 
-                    Model, CharField, TextField, 
+from peewee import (ForeignKeyField, SqliteDatabase,
+                    Model, CharField, TextField,
                     IntegerField, DateTimeField,
                     AutoField)
 
@@ -32,3 +32,6 @@ class Tag(dbBaseModel):
     tid    = AutoField()
     name   = CharField()
     bkm_id = ForeignKeyField(Bookmark, backref='tags')
+
+    class Meta :
+        table_name = 'tag'
