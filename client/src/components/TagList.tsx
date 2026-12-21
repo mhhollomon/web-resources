@@ -1,0 +1,43 @@
+import { useAppStore } from "~/store";
+import { query } from "@solidjs/router";
+import { createMemo, For } from "solid-js";
+import { composeMiddleware } from "@solidjs/web";
+
+type Tag = { id: number, name: string; count: number }
+
+const getTags = query(async () => {
+    const response = await fetch(`/api/tags`);
+    return (await response.json()) as Tag[];
+}, "tags");
+
+export default function TagList() {
+    const { appstore, setStore } = useAppStore()
+    const tags = createMemo(() => getTags());
+
+    return <>
+        <div>count = {appstore.tag_list.length}</div>
+        <For each={tags().toSorted((a,b) => appstore.tag_sort === 'COUNT' ? b.count - a.count : a.name.localeCompare(b.name) )}
+        fallback={<div>No tags</div>}>
+            {(tag) => <div class="me-1 mb-1 py-1 list-group-item list-group-item-action alternating-tag-list tag-item"
+            >
+                <input type="checkbox" class="ms-3 me-2" id="`btn-check-${tag.id}`"
+                    value={tag.name} autocomplete="off"
+                    checked={appstore.tag_list.includes(tag.name)}
+                    onChange={(e) => {
+                        setStore((b) => {
+                            if (e.target.checked) {
+                                b.tag_list.push(tag.name);
+                            } else {
+                                const index = b.tag_list.indexOf(tag.name);
+                                if (index !== -1) {
+                                    b.tag_list.splice(index, 1);
+                                }
+                            }
+                        })
+                    }} />
+                <label for="`btn-check-${tag.id}`">{`${tag.name} (${tag.count})`}</label>
+            </div>}
+
+        </For>
+    </>
+}

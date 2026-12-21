@@ -1,0 +1,73 @@
+@use "@styleworks/styles/framework";
+
+.bg-alpha {
+    background-color : rgba(255, 255, 255, 0.6);
+    backdrop-filter : blur(10px);
+}
+
+/*********************************************************************
+                                  HEADER
+**********************************************************************/
+
+.header-color {
+    background-color : rgb(247, 234, 215);
+}
+
+.header-title {
+    font-family: Georgia, serif;
+    font-size: 40px;
+}
+
+.header-logo {
+    width : 50px;
+    height : 50px;
+}
+
+@media only screen and (max-width: 435px) {
+    .header-title {
+        font-size: 35px;
+    }
+}
+
+
+.card-img-top {
+    background-color: aliceblue;
+}
+
+.list-group-item.alternating-tag-list:nth-child(even) {
+    background-color: aliceblue;
+}
+.list-group-item.alternating-tag-list:nth-child(odd) {
+    background-color: #e9ecef;
+}
+
+.list-group-item.alternating-tag-list:nth-child(even).tag-active {
+    background-color: #d0e8ff;
+    font-weight: bold;
+}
+.list-group-item.alternating-tag-list:nth-child(odd).tag-active {
+    background-color: #d9dcdf;
+    font-weight: bold;
+}
+
+.cursor-arrow {
+        cursor: default;
+}
+
+/*********************************************************************
+                                  TagOptions
+**********************************************************************/
+
+.tag-option-container {
+    display : grid;
+    grid-template-columns: 6ch 10ch 10ch;
+    gap: 2px;
+}
+
+/*********************************************************************
+                                  TagOptions
+**********************************************************************/
+.tag-item {
+    border : 1px solid lightgray;
+    border-radius: 5px;
+}

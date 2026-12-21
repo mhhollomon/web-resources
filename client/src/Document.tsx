@@ -13,7 +13,7 @@ export default function Document(props: ParentProps) {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/viking-treble-clef-vector.svg" />
-        <title>Solid App</title>
+        <title>Web Resources</title>
         <HydrationScript />
       </head>
       <body>{props.children}</body>
