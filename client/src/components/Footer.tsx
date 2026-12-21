@@ -1,0 +1,25 @@
+declare const __BUILD_INFO__: {
+    name: string;
+    version: string;
+    commitHash: string;
+    commitShort: string;
+    commitTime: string;
+    branch: string;
+    isDirty: boolean;
+    lastTag: string;
+    commitsSinceTag: number;
+    buildTime: string;
+};
+
+
+export default function Header() {
+    const {commitShort, isDirty, branch, buildTime} = __BUILD_INFO__;
+
+    return (
+        <footer class="d-flex header-color align-items-center justify-content-around p-2 mt-2 italic">
+            <span>Commit : {commitShort + (isDirty?'+':'')} ({branch})</span>
+            <span>Build Time : {buildTime.substring(0, 19)}</span>
+            <a>Admin</a>
+        </footer>
+    )
+}
