@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 set -ex
 
-WEB_DIR=/var/www/resources
+script_home=${0%/*}
+app_dir=$(dirname "${script_home}")
 
-npm install
+cd "${app_dir}"
 
-npm run build
+git pull
 
-rm -rf ${WEB_DIR}/*
-
-cp -r dist/* ${WEB_DIR}
+(
+    cd client
+    pnpm install
+    pnpm run build
+)

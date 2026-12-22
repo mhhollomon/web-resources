@@ -14,7 +14,7 @@ export default defineConfig({
     // the entries around src/App.tsx (wrapped in src/Document.tsx) and `vite build`
     // prerenders the shell into a purely static dist/client.
     plugins: [
-        solid({ start: true, diagnostics: false }),
+        solid({ start: true, diagnostics: false, ssr: false }),
         buildInfo(),
     ],
     server: {
