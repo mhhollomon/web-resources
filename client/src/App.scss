@@ -30,9 +30,6 @@
 }
 
 
-.card-img-top {
-    background-color: aliceblue;
-}
 
 .list-group-item.alternating-tag-list:nth-child(even) {
     background-color: aliceblue;
@@ -65,9 +62,36 @@
 }
 
 /*********************************************************************
-                                  TagOptions
+                                  TagList
 **********************************************************************/
 .tag-item {
     border : 1px solid lightgray;
     border-radius: 5px;
+}
+
+/*********************************************************************
+                                  Bookmarks
+**********************************************************************/
+.card {
+    border : 1px solid lightgray;
+    border-radius: 10px;
+}
+
+.card-img-top {
+    background-color: aliceblue;
+    border-radius : 10px 10px 0 0;
+    padding-block-end : var(--spacing-1);
+}
+
+.card-text {
+    margin-inline : var(--spacing-2);
+}
+
+
+.tag-link {
+    text-decoration: underline;
+    color : var(--clr-text-muted);
+    &:hover {
+        color : #000;
+    }
 }

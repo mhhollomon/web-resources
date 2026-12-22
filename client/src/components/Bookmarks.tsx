@@ -1,0 +1,63 @@
+import { query } from "@solidjs/router";
+import { createMemo, For } from "solid-js";
+import { useTagStore } from "~/store";
+
+type Bookmark = {
+    id: number,
+    url: string,
+    description: string,
+    title: string,
+    date_created: string,
+    tags: string[]
+};
+
+const getBookmarks = query(async (logic : string, tags : string[]) => {
+    let params = `?logic=${logic}`;
+    if (tags.length > 0) {
+        params = params + '&tags=' + tags.join(',');
+    }
+    const response = await fetch(`/api/bookmarks${params}`);
+    return (await response.json()) as Bookmark[];
+}, "bookmarks");
+
+
+export default function Bookmarks() {
+    const { appstore, setStore } = useTagStore();
+    const bookmarks = createMemo(() => getBookmarks(appstore.tag_logic, appstore.tag_list));
+
+    function filterTag(tag : string) : void {
+        setStore((b) => {
+            b.tag_list.length = 0;
+            b.tag_list.push(tag);
+        })
+    }
+
+
+    return (<>
+        <div class="w-9 ms-3">
+
+            <For each={bookmarks()}>
+                {(bookmark, index) => <div class="card mt-1">
+                    <div class="card-img-top px-3 pt-2 position-relative">
+                        <p class="card-title fs-4 pb-0 mb-0" >{bookmark.title}</p>
+                        <a class="card-subtitle mb-2 text-muted italic stretched-link" target="_blank"
+                            href={bookmark.url}>{bookmark.url}</a>
+                    </div>
+                    <div class="card-body pb-0">
+                        <p class="card-text">{bookmark.description}</p>
+                        <p class="mb-0 ps-2">
+
+                            <For each={bookmark.tags}>
+                                {(tag, tindex) => <a class="tag-link text-black txt-muted italic me-2 cursor-arrow"
+                                    onClick={() => filterTag(tag)}>{tag}</a>}
+                            </For>
+
+                        </p>
+                    </div>
+                </div>}
+            </For>
+
+        </div>
+
+    </>);
+}
