@@ -1,7 +1,6 @@
 import { useAppStore } from "~/store";
 import { query } from "@solidjs/router";
 import { createMemo, For } from "solid-js";
-import { composeMiddleware } from "@solidjs/web";
 
 type Tag = { id: number, name: string; count: number }
 
@@ -14,9 +13,16 @@ export default function TagList() {
     const { appstore, setStore } = useAppStore()
     const tags = createMemo(() => getTags());
 
+    function sorted_tags() : Tag[] {
+        return tags().toSorted(
+            // DESC for count but ASC for name
+            (a,b) => appstore.tag_sort === 'COUNT' ? b.count - a.count : a.name.localeCompare(b.name)
+        );
+    }
+
     return <>
         <div>count = {appstore.tag_list.length}</div>
-        <For each={tags().toSorted((a,b) => appstore.tag_sort === 'COUNT' ? b.count - a.count : a.name.localeCompare(b.name) )}
+        <For each={sorted_tags()}
         fallback={<div>No tags</div>}>
             {(tag) => <div class="me-1 mb-1 py-1 list-group-item list-group-item-action alternating-tag-list tag-item"
             >
