@@ -1,9 +1,9 @@
-import { useAppStore } from "~/store"
+import { useTagStore } from "~/store"
 
 
 
 export default function TagOptions() {
-    const { appstore, setStore } = useAppStore()
+    const { appstore, setStore } = useTagStore()
 
     function clearTags() : void {
         console.log("--- Clearing tag list ---")

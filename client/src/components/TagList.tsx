@@ -1,4 +1,4 @@
-import { useAppStore } from "~/store";
+import { useTagStore } from "~/store";
 import { query } from "@solidjs/router";
 import { createMemo, For } from "solid-js";
 
@@ -10,7 +10,7 @@ const getTags = query(async () => {
 }, "tags");
 
 export default function TagList() {
-    const { appstore, setStore } = useAppStore()
+    const { appstore, setStore } = useTagStore()
     const tags = createMemo(() => getTags());
 
     function sorted_tags() : Tag[] {
@@ -21,7 +21,7 @@ export default function TagList() {
     }
 
     return <>
-        <div>count = {appstore.tag_list.length}</div>
+        <div>tag count = {appstore.tag_list.length}</div>
         <For each={sorted_tags()}
         fallback={<div>No tags</div>}>
             {(tag) => <div class="me-1 mb-1 py-1 list-group-item list-group-item-action alternating-tag-list tag-item"
