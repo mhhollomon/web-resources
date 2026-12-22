@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 set -e
 
+# Script will be in the scripts subdir (hopefully).
 code_home=${0%/*}
-app_dir=${code_home}/../server
+server_dir=$(dirname $code_home)/server
 
-. ${app_dir}/.venv/bin/activate
+. ${server_dir}/.venv/bin/activate
+
+. ${server_dir}/.env
 
 exec gunicorn src.main:app -w 1 -k uvicorn.workers.UvicornWorker \
-    --chdir ${app_dir} \
+    --uds $SOCKET_DIR \
+    --chdir ${server_dir} \
     --no-control-socket \
     --access-logfile='-' \
     --disable-redirect-access-to-syslog

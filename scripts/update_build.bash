@@ -13,3 +13,10 @@ git pull
     pnpm install
     pnpm run build
 )
+
+(
+    cd server
+    . .venv/bin/activiate
+    pip install -r requirements.txt
+)
+
