@@ -10,7 +10,7 @@ server_dir=$(dirname $code_home)/server
 . ${server_dir}/.env
 
 exec gunicorn src.main:app -w 1 -k uvicorn.workers.UvicornWorker \
-    --uds $SOCKET_DIR \
+    --bind unix:${SOCKET} \
     --chdir ${server_dir} \
     --no-control-socket \
     --access-logfile='-' \
