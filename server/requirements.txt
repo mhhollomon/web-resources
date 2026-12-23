@@ -3,3 +3,4 @@ fastapi-login[asymmetric]
 dotenv
 pwdlib[argon2]
 peewee
+uvicorn-worker
