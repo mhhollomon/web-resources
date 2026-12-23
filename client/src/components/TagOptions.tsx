@@ -86,10 +86,10 @@ export default function TagOptions() {
         {/* Clear / Reset  */}
         <div class="d-flex mb-4">
             <div>
-                <button class="btn ms-4 me-5" onClick={() => clearTags()}>Clear</button>
+                <button class="btn vrnt-brand ms-4 me-5" onClick={() => clearTags()}>Clear</button>
             </div>
             <div>
-                <button class="btn ms-4" onClick={() => resetStore()}>Reset</button>
+                <button class="btn vrnt-brand ms-4" onClick={() => resetStore()}>Reset</button>
             </div>
         </div>
 

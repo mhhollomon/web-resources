@@ -1,6 +1,6 @@
 import { useTagStore } from "~/store";
 import { query } from "@solidjs/router";
-import { createMemo, For } from "solid-js";
+import { createMemo, For, Loading } from "solid-js";
 
 type Tag = { id: number, name: string; count: number }
 
@@ -20,7 +20,7 @@ export default function TagList() {
         );
     }
 
-    return <>
+    return <Loading fallback={<div>Loading Tags ...</div>}>
         <div>tag count = {appstore.tag_list.length}</div>
         <For each={sorted_tags()}
         fallback={<div>No tags</div>}>
@@ -45,5 +45,5 @@ export default function TagList() {
             </div>}
 
         </For>
-    </>
+    </Loading>
 }

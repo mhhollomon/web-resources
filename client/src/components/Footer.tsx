@@ -1,3 +1,6 @@
+import Login from "~/components/Login";
+import { useTagStore } from "~/store";
+
 declare const __BUILD_INFO__: {
     name: string;
     version: string;
@@ -12,14 +15,18 @@ declare const __BUILD_INFO__: {
 };
 
 
-export default function Header() {
+export default function Footer() {
     const {commitShort, isDirty, branch, buildTime} = __BUILD_INFO__;
+    const {appstore} = useTagStore();
 
     return (
         <footer class="d-flex header-color align-items-center justify-content-around p-2 mt-2 italic">
             <span>Commit : {commitShort + (isDirty?'+':'')} ({branch})</span>
             <span>Build Time : {buildTime.substring(0, 19)}</span>
-            <a>Admin</a>
+            {
+            appstore.is_admin ? <div>In Admin Mode</div> :
+            <Login />
+            }
         </footer>
     )
 }

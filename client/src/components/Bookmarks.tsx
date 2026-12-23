@@ -1,5 +1,5 @@
 import { query } from "@solidjs/router";
-import { createMemo, For } from "solid-js";
+import { createMemo, For, Loading, Show } from "solid-js";
 import { useTagStore } from "~/store";
 
 type Bookmark = {
@@ -33,22 +33,27 @@ export default function Bookmarks() {
     }
 
 
-    return (<>
+    return (<Loading fallback={<div>Loading Bookmarks ...</div>}>
         <div class="w-9 ms-3">
+            <Show when={appstore.is_admin}>
+                <div class="txt-right">
+                    <button class="btn vrnt-brand">+</button>
+                </div>
+            </Show>
 
             <For each={bookmarks()}>
-                {(bookmark, index) => <div class="card mt-1">
+                {(bookmark) => <div class="card mt-1">
                     <div class="card-img-top px-3 pt-2 position-relative">
                         <p class="card-title fs-4 pb-0 mb-0" >{bookmark.title}</p>
                         <a class="card-subtitle mb-2 text-muted italic stretched-link" target="_blank"
                             href={bookmark.url}>{bookmark.url}</a>
                     </div>
                     <div class="card-body pb-0">
-                        <p class="card-text">{bookmark.description}</p>
+                        <p class="card-text" innerHTML={bookmark.description} />
                         <p class="mb-0 ps-2">
 
                             <For each={bookmark.tags}>
-                                {(tag, tindex) => <a class="tag-link text-black txt-muted italic me-2 cursor-arrow"
+                                {(tag) => <a class="tag-link text-black txt-muted italic me-2 cursor-arrow"
                                     onClick={() => filterTag(tag)}>{tag}</a>}
                             </For>
 
@@ -59,5 +64,5 @@ export default function Bookmarks() {
 
         </div>
 
-    </>);
+    </Loading>);
 }

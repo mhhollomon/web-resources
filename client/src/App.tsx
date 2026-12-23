@@ -1,4 +1,3 @@
-import { Loading } from 'solid-js';
 import { Router } from './router';
 import { TagStoreContext, createTagStore } from './store';
 import './App.scss';
@@ -12,7 +11,7 @@ export default function App() {
             {(props) => (<>
                 <TagStoreContext value={createTagStore()}>
                     <Header />
-                    <Loading fallback={<main>Loading…</main>}>{props.children}</Loading>
+                    {props.children}
                     <Footer />
                 </TagStoreContext>
             </>)}
