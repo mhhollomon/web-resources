@@ -20,3 +20,7 @@ git pull
     pip install -r requirements.txt
 )
 
+find .  -name '__pycache__'  -prune  -o \
+    -name '.venv' -prune -o \
+    -name '.git' -prune -o \
+    -print0 | xargs -0 chmod o-rwx,g-w
