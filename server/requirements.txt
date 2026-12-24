@@ -1,6 +1,7 @@
-fastapi[standard]
-fastapi-login[asymmetric]
-dotenv
-pwdlib[argon2]
-peewee
-uvicorn-worker
+-i https://pypi.org/simple
+dotenv==0.9.9
+fastapi[standard]==0.168.4
+fastapi-login[asymmetric]==1.10.3
+peewee==4.5.4
+pwdlib[argon2]==0.4.2
+uvicorn-worker==0.4.0

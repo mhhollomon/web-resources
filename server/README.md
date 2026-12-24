@@ -27,3 +27,15 @@ python -m src.user_admin add $username $password
 # Change the password to $new_password
 python -m src.user_admin change $username $new_password
 ```
+
+## Dev
+
+```bash
+pipenv install
+
+# run the server
+pipenv run fastapi dev src/main.py
+
+# Update requirements.txt for other tools
+pipenv requirements --from-pipfile --exclude-markers > requirements.txt
+``

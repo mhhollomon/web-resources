@@ -52,3 +52,9 @@ def login(response: Response, data: OAuth2PasswordRequestForm = Depends()):
     response.body = json.dumps({"message" : "Login successful"}).encode()
     response.media_type = 'application/json'
     return response
+
+@auth_router.get("/logout", dependencies=[Depends(login_manager)])
+def logout(response : Response) :
+    login_manager.delete_cookie(response)
+    response.status_code = 200
+    return response

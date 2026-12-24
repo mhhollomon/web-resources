@@ -1,4 +1,5 @@
 import Login from "~/components/Login";
+import Logout from "~/components/Logout";
 import { useTagStore } from "~/store";
 
 declare const __BUILD_INFO__: {
@@ -24,8 +25,7 @@ export default function Footer() {
             <span>Commit : {commitShort + (isDirty?'+':'')} ({branch})</span>
             <span>Build Time : {buildTime.substring(0, 19)}</span>
             {
-            appstore.is_admin ? <div>In Admin Mode</div> :
-            <Login />
+            appstore.is_admin ? <Logout /> : <Login />
             }
         </footer>
     )
