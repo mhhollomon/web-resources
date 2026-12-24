@@ -14,3 +14,4 @@ Small web site to show a filterable list of links
 - [Fastapi-login](https://fastapi-login.readthedocs.io/)
 - [Sqlite](https://sqlite.org/index.html)
 - [PeeWee ORM](https://docs.peewee-orm.com/en/latest/index.html)
+- [pipenv](https://pipenv.pypa.io/en/latest/)

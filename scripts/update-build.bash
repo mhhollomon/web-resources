@@ -16,8 +16,7 @@ git pull
 
 (
     cd server
-    . .venv/bin/activiate
-    pip install -r requirements.txt
+    pipenv install
 )
 
 find .  -name '__pycache__'  -prune  -o \

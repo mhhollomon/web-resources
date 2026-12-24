@@ -31,11 +31,8 @@ python -m src.user_admin change $username $new_password
 ## Dev
 
 ```bash
-pipenv install
+uv sync
 
-# run the server
-pipenv run fastapi dev src/main.py
-
-# Update requirements.txt for other tools
-pipenv requirements --from-pipfile --exclude-markers > requirements.txt
+# run a development server
+uv run fastapi dev src/main.py
 ``
