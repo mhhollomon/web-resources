@@ -26,7 +26,7 @@ admin_router=APIRouter(dependencies=[Depends(login_manager)])
 @admin_router.delete('/admin/bookmark/{bid}')
 def delete_bookmark(bid : int) :
     with db.atomic() :
-        bookmark = Bookmark.select().where(Bookmark.bid==bid).get_or_none()
+        bookmark = Bookmark.get_or_none(Bookmark.bid==bid)
         if bookmark is None:
             raise HTTPException(404, "Bookmark not found")
         count = bookmark.delete_instance(recursive=True)
@@ -40,7 +40,7 @@ def delete_bookmark(bid : int) :
 def add_bookmark(new_bkm : requestAddBookmark) :
 
     with db.atomic() :
-        old_bkm = Bookmark.select().where(Bookmark.url == new_bkm.url).get_or_none()
+        old_bkm = Bookmark.get_or_none(Bookmark.url == new_bkm.url)
 
         if old_bkm is not None :
             print(f"---- old bookmark == {old_bkm}")
@@ -52,7 +52,7 @@ def add_bookmark(new_bkm : requestAddBookmark) :
             title=new_bkm.title
         )
 
-        if new_bkm.tags is not None :
+        if new_bkm.tags is not None and len(new_bkm.tags) > 0 :
             tag_data= [{'name':t, 'bkm_id':bookmark.bid} for t in new_bkm.tags]
             Tag.insert_many(tag_data).execute()
 
@@ -71,6 +71,9 @@ def update_bookmark(bid : int, data : requestUpdateBookmark) :
 
         need_save = False
         if data.url is not None :
+            old_bkm = Bookmark.get_or_none(Bookmark.url == data.url)
+            if old_bkm is not None :
+                raise HTTPException(500, f"url `{data.url}` already exists.")
             need_save = True
             bkm.url = data.url
         if data.title is not None :

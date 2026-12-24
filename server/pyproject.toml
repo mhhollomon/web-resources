@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.scripts]
-server = "server:main"
+server = "main"
 
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
