@@ -16,7 +16,7 @@ git pull
 
 (
     cd server
-    pipenv install
+    uv sync
 )
 
 find .  -name '__pycache__'  -prune  -o \
