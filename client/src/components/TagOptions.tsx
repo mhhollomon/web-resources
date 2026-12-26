@@ -3,7 +3,7 @@ import { useTagStore } from "~/store"
 
 
 export default function TagOptions() {
-    const { appstore, setStore } = useTagStore()
+    const { tag_store, setStore } = useTagStore()
 
     function clearTags() : void {
         console.log("--- Clearing tag list ---")
@@ -56,13 +56,13 @@ export default function TagOptions() {
             <div>Logic</div>
             <div>
                 <input type="radio" class="me-1" name="logic" id="option1" autocomplete="off" value="and"
-                    checked={appstore.tag_logic === 'AND'}
+                    checked={tag_store.tag_logic === 'AND'}
                     onChange={(e) => setLogic(e)} />
                 <label for="option1">And</label>
             </div>
             <div>
                 <input type="radio" class="me-1" name="logic" id="option2" autocomplete="off" value="or"
-                    checked={appstore.tag_logic === 'OR'}
+                    checked={tag_store.tag_logic === 'OR'}
                     onChange={(e) => setLogic(e)} />
                 <label for="option2">Or</label>
             </div>
@@ -71,13 +71,13 @@ export default function TagOptions() {
             <div>Sort</div>
             <div>
                 <input type="radio" class="me-1" name="tag-sort" id="tag-sort1" autocomplete="off" value="count"
-                    checked={appstore.tag_sort === 'COUNT'}
+                    checked={tag_store.tag_sort === 'COUNT'}
                     onChange={(e) => setTagSort(e)} />
                 <label for="tag-sort1">Count</label>
             </div>
             <div>
                 <input type="radio" class="me-1" name="tag-sort" id="tag-sort2" autocomplete="off" value="name"
-                    checked={appstore.tag_sort === 'NAME'}
+                    checked={tag_store.tag_sort === 'NAME'}
                     onChange={(e) => setTagSort(e)} />
                 <label for="tag-sort2">Name</label>
             </div>

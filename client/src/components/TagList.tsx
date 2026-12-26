@@ -10,25 +10,25 @@ const getTags = query(async () => {
 }, "tags");
 
 export default function TagList() {
-    const { appstore, setStore } = useTagStore()
+    const { tag_store, setStore } = useTagStore()
     const tags = createMemo(() => getTags());
 
     function sorted_tags() : Tag[] {
         return tags().toSorted(
             // DESC for count but ASC for name
-            (a,b) => appstore.tag_sort === 'COUNT' ? b.count - a.count : a.name.localeCompare(b.name)
+            (a,b) => tag_store.tag_sort === 'COUNT' ? b.count - a.count : a.name.localeCompare(b.name)
         );
     }
 
     return <Loading fallback={<div>Loading Tags ...</div>}>
-        <div>tag count = {appstore.tag_list.length}</div>
+        <div>tag count = {tag_store.tag_list.length}</div>
         <For each={sorted_tags()}
         fallback={<div>No tags</div>}>
             {(tag) => <div class="me-1 mb-1 py-1 list-group-item list-group-item-action alternating-tag-list tag-item"
             >
                 <input type="checkbox" class="ms-3 me-2" id="`btn-check-${tag.id}`"
                     value={tag.name} autocomplete="off"
-                    checked={appstore.tag_list.includes(tag.name)}
+                    checked={tag_store.tag_list.includes(tag.name)}
                     onChange={(e) => {
                         setStore((b) => {
                             if (e.target.checked) {

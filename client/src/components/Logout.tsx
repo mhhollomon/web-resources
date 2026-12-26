@@ -1,8 +1,8 @@
-import { useTagStore } from "~/store";
+import { useAdmin } from "~/store";
 
 export default function Logout() {
 
-    const { setIsAdmin } = useTagStore();
+    const { set_admin_mode } = useAdmin();
 
     async function handleClick(event: MouseEvent & {
         currentTarget: HTMLAnchorElement;
@@ -16,7 +16,7 @@ export default function Logout() {
 
         if (response.ok) {
             console.log("okay - logout success");
-            setIsAdmin(false);
+            set_admin_mode(false);
         }
 
     }

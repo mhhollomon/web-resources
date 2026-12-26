@@ -58,3 +58,9 @@ def logout(response : Response) :
     login_manager.delete_cookie(response)
     response.status_code = 200
     return response
+
+
+@auth_router.get("/is_admin")
+def os_admin(user=Depends(login_manager.optional)) :
+    mode = user is not None
+    return { "admin_mode" : mode }

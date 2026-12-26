@@ -15,4 +15,4 @@ _SECRET = get_required_config("SECRET",
 
 login_manager = CustomLoginManager(_SECRET, "/api/login", use_cookie=True,
                        use_header=False,
-                       default_expiry=timedelta(days=30))
+                       default_expiry=timedelta(days=1))

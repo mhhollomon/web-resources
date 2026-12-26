@@ -110,7 +110,7 @@
     }
 }
 
-.login-dialog {
+.float-dialog {
     border: none;
     position: fixed;
     border-radius: var(--border-radius);
@@ -136,7 +136,7 @@
     gap : 2em;
 }
 
-.login-field {
+.form-field {
     display : flex;
     align-items: "baseline";
     justify-content: "space-between";

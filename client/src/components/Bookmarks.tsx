@@ -1,6 +1,7 @@
 import { query } from "@solidjs/router";
 import { createMemo, For, Loading, Show } from "solid-js";
-import { useTagStore } from "~/store";
+import CreateDialog from "~/components/CreateDialog";
+import { useTagStore, useAdmin } from "~/store";
 
 type Bookmark = {
     id: number,
@@ -22,8 +23,9 @@ const getBookmarks = query(async (logic : string, tags : string[]) => {
 
 
 export default function Bookmarks() {
-    const { appstore, setStore } = useTagStore();
-    const bookmarks = createMemo(() => getBookmarks(appstore.tag_logic, appstore.tag_list));
+    const { tag_store, setStore } = useTagStore();
+    const { is_admin} = useAdmin();
+    const bookmarks = createMemo(() => getBookmarks(tag_store.tag_logic, tag_store.tag_list));
 
     function filterTag(tag : string) : void {
         setStore((b) => {
@@ -35,9 +37,9 @@ export default function Bookmarks() {
 
     return (<Loading fallback={<div>Loading Bookmarks ...</div>}>
         <div class="w-9 ms-3">
-            <Show when={appstore.is_admin}>
+            <Show when={is_admin()}>
                 <div class="txt-right">
-                    <button class="btn vrnt-brand">+</button>
+                    <CreateDialog />
                 </div>
             </Show>
 

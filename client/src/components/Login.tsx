@@ -1,9 +1,9 @@
 import { createSignal, Show } from "solid-js";
-import { useTagStore } from "~/store";
+import { useAdmin } from "~/store";
 
 export default function Login() {
     const [message, set_message] = createSignal<string|undefined>(undefined);
-    const { setIsAdmin } = useTagStore();
+    const { set_admin_mode } = useAdmin();
 
     let dialogRef!: HTMLDialogElement;
 
@@ -30,7 +30,7 @@ export default function Login() {
         if (response.ok) {
             console.log("okay - login success");
             closeDialog(dialogRef);
-            setIsAdmin(true);
+            set_admin_mode(true);
         } else {
             set_message("Invalid Login");
         }
@@ -38,17 +38,17 @@ export default function Login() {
 
     return (<>
         <button class="login-btn" onClick={() => openDialog(dialogRef)}>Admin</button>
-        <dialog class="login-dialog" ref={(e) => (dialogRef = e)} onClose={() => closeDialog(dialogRef)}>
+        <dialog class="float-dialog" ref={(e) => (dialogRef = e)} onClose={() => closeDialog(dialogRef)}>
             <header><span class="fs-3 .normal">Admin Login</span></header>
             <Show when={message()} keyed>
                 {(m) => <div class="vrnt-danger">{m}</div>}
             </Show>
             <form name="login-form" class="form-root" onSubmit={(e) => handleSubmit(e)}>
-                <div class="login-field">
+                <div class="form-field">
                     <label for="login-username">UserID</label>
                     <input type="text" id="login-username" name="username" autocomplete='username' required placeholder='User ID' />
                 </div>
-                <div class="login-field">
+                <div class="form-field">
                     <label for="login-passwd">Password</label>
                     <input type="password" id="login-passwd" name="password" autocomplete='current-password' required placeholder='Password' />
                 </div>
