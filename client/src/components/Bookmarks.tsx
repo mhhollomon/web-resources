@@ -1,5 +1,5 @@
 import { query } from "@solidjs/router";
-import { createMemo, For, Loading, Show } from "solid-js";
+import { createMemo, createSignal, createUniqueId, For, Loading, Show } from "solid-js";
 import CreateDialog from "~/components/CreateDialog";
 import EditDialog from "~/components/EditDialog";
 import { useTagStore, useAdmin } from "~/store";
@@ -7,6 +7,8 @@ import { useTagStore, useAdmin } from "~/store";
 import Flex from "@styleworks/ui-solid/Flex.tsx";
 import DeleteDialog from "~/components/DeleteDialog";
 import { BookmarkType } from "~/types";
+import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
+import { x_circle } from "@styleworks/ui-solid/icons.tsx";
 
 
 const getBookmarks = query(async (logic : string, tags : string[]) => {
@@ -20,34 +22,115 @@ const getBookmarks = query(async (logic : string, tags : string[]) => {
 
 
 export default function Bookmarks() {
+    const [bk_sort, set_bk_sort] = createSignal<string>('DATE');
+    const [ search_term, set_search_term ] = createSignal<string | undefined>(undefined);
     const { tag_store, setStore } = useTagStore();
     const { is_admin} = useAdmin();
     const bookmarks = createMemo(() => getBookmarks(tag_store.tag_logic, tag_store.tag_list));
 
+    const date_sort_id = createUniqueId();
+    const title_sort_id = createUniqueId();
+    const search_id = createUniqueId();
+
+    let search_ref! : HTMLInputElement;
+
     function filterTag(tag : string) : void {
+        // Set the list of tags to filter on when a tag
+        // is clicked on in the bookmark list.
         setStore((b) => {
             b.tag_list.length = 0;
             b.tag_list.push(tag);
         })
     }
 
+    function setSort(e: Event & {
+        currentTarget: HTMLInputElement;
+        target: HTMLInputElement;
+    }): void {
+
+        if (e.target.checked) {
+            const logic = e.target.value.toUpperCase();
+            console.log("Setting tag sort to " + logic)
+            set_bk_sort(logic);
+        }
+    }
+
+    function sorted_bookmarks() : BookmarkType[] {
+        let filtered = bookmarks();
+
+        const st = search_term();
+        if (st !== undefined) {
+            filtered = bookmarks().filter(b => b.title.toLocaleLowerCase().includes(st));
+        }
+        return filtered.toSorted((a, b) => {
+            return ((bk_sort() === 'DATE') ?
+                // New stuff on top
+                b.date_created.localeCompare(a.date_created) :
+                // A-Z
+                a.title.toLowerCase().localeCompare(b.title.toLowerCase()));
+        });
+    }
+
+    function text_type(e : Event & {
+    currentTarget: HTMLInputElement;
+    target: HTMLInputElement; } ) {
+
+        console.log("search term = ", e.currentTarget.value);
+        const term = e.currentTarget.value.trim();
+        if (term.length == 0) {
+            set_search_term(undefined);
+        } else {
+            set_search_term(term);
+        }
+    }
+
+    function clear_search() {
+        if (search_ref)
+            search_ref.value = '';
+    }
+
     return (<Loading fallback={<div>Loading Bookmarks ...</div>}>
         <div class="w-9 ms-3">
-            <Show when={is_admin()}>
-                <Flex  dir="row-reverse">
-                    <CreateDialog classes="flex-no-grow" />
+            <Flex dir="row" justify="between" classes="align-items-center">
+                <Flex dir="row" gap={2} classes="align-items-center">
+                    <div>Sort</div>
+                    <div>
+                        <input type="radio" class="me-1" name="bk-sort" id={date_sort_id} autocomplete="off" value="DATE"
+                            checked={bk_sort() === 'DATE'}
+                            onChange={(e) => setSort(e)}
+                            />
+                        <label for={date_sort_id}>Date</label>
+                    </div>
+                    <div>
+                        <input type="radio" class="me-1" name="bk-sort" id={title_sort_id} autocomplete="off" value="TITLE"
+                            checked={bk_sort() === 'TITLE'}
+                            onChange={(e) => setSort(e)}
+                            />
+                        <label for={title_sort_id}>Title</label>
+                    </div>
+                    <Flex classes="ps-3 align-items-center">
+                        <label for={search_id} class="me-2">Search</label>
+                        <input type="text" ref={(e) => { search_ref = e}} id={search_id} onChange={(e) => text_type(e)} />
+                        <IconBtn icon={x_circle()} onClick={clear_search} />
+                    </Flex>
                 </Flex>
-            </Show>
+                <Show when={is_admin()} fallback={<div style={{'min-height': '40px'}} />}>
+                    <Flex>
+                        <CreateDialog classes="flex-no-grow" />
+                    </Flex>
+                </Show>
+            </Flex>
 
-            <For each={bookmarks()}>
+
+            <For each={sorted_bookmarks()}>
                 {(bookmark) => <div class="card mt-1">
                     <div class="card-img-top px-3 pt-2 position-relative">
                         <Flex classes="justify-content-between">
                         <p class="card-title fs-4 pb-0 mb-0" >{bookmark.title}</p>
                         <Show when={is_admin()}>
                             <div>
-                                <DeleteDialog bookmark={bookmark} />
                                 <EditDialog bookmark={bookmark} />
+                                <DeleteDialog bookmark={bookmark} />
                             </div>
                         </Show>
                         </Flex>
