@@ -7,13 +7,7 @@ export type BookmarkType = {
   date_created: string;
 }
 
-export interface BookmarkData {
-  id: number;
-  url: string;
-  description: string;
-  title: string;
-  tags: string[];
-}
+export interface BookmarkData extends BookmarkType {};
 
 export class Bookmark implements BookmarkType {
   id: number = -2;

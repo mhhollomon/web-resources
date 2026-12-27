@@ -26,6 +26,7 @@
     "@solidjs/router": "^2.0.1",
     "@solidjs/web": "^2.0.6",
     "@styleworks/styles": "file:../../styleworks/styles",
+    "@styleworks/ui-solid": "file:../../styleworks/ui-solid",
     "solid-js": "^2.0.6"
   }
 }

@@ -3,6 +3,10 @@ import { createMemo, For, Loading, Show } from "solid-js";
 import CreateDialog from "~/components/CreateDialog";
 import { useTagStore, useAdmin } from "~/store";
 
+import { trash3 } from "@styleworks/ui-solid/icons.tsx";
+import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
+import Flex from "@styleworks/ui-solid/Flex.tsx";
+
 type Bookmark = {
     id: number,
     url: string,
@@ -34,7 +38,6 @@ export default function Bookmarks() {
         })
     }
 
-
     return (<Loading fallback={<div>Loading Bookmarks ...</div>}>
         <div class="w-9 ms-3">
             <Show when={is_admin()}>
@@ -46,8 +49,11 @@ export default function Bookmarks() {
             <For each={bookmarks()}>
                 {(bookmark) => <div class="card mt-1">
                     <div class="card-img-top px-3 pt-2 position-relative">
+                        <Flex className="justify-content-between">
                         <p class="card-title fs-4 pb-0 mb-0" >{bookmark.title}</p>
-                        <a class="card-subtitle mb-2 text-muted italic stretched-link" target="_blank"
+                        <IconBtn icon={trash3()} />
+                        </Flex>
+                        <a class="card-subtitle mb-2 text-muted italic" target="_blank"
                             href={bookmark.url}>{bookmark.url}</a>
                     </div>
                     <div class="card-body pb-0">
