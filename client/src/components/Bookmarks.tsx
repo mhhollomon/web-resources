@@ -1,10 +1,9 @@
 import { query } from "@solidjs/router";
 import { createMemo, For, Loading, Show } from "solid-js";
 import CreateDialog from "~/components/CreateDialog";
+import EditDialog from "~/components/EditDialog";
 import { useTagStore, useAdmin } from "~/store";
 
-import { pencil } from "@styleworks/ui-solid/icons.tsx";
-import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
 import Flex from "@styleworks/ui-solid/Flex.tsx";
 import DeleteDialog from "~/components/DeleteDialog";
 import { BookmarkType } from "~/types";
@@ -48,7 +47,7 @@ export default function Bookmarks() {
                         <Show when={is_admin()}>
                             <div>
                                 <DeleteDialog bookmark={bookmark} />
-                                <IconBtn classes="d-inline-block" icon={pencil()} />
+                                <EditDialog bookmark={bookmark} />
                             </div>
                         </Show>
                         </Flex>

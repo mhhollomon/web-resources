@@ -1,5 +1,5 @@
 import { createSignal, createUniqueId, Show } from "solid-js";
-
+import { tag_string_to_list } from "~/utils";
 import { plus_lg as plus_icon } from "@styleworks/ui-solid/icons.tsx"
 import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
 
@@ -29,21 +29,8 @@ export default function CreateDialog({classes} : CreateDialogProps) {
 
         const tag_string : string | null = form_data.get('tags') as string;
         console.log("tag_string = ", tag_string);
-        let tag_list : string [] = [];
-        if (tag_string) {
-            // clean up the tags
-            console.log("Cleaning up tags");
-            const tag_set = new Set(tag_string.split(/\s*,\s*/));
-            if (tag_set) {
-                tag_list = [...tag_set].filter(t => t !== undefined)
-                        .map(t => t.trim())
-                        .filter(t => t.length > 0);
-            }
-        }
+        const tag_list : string [] = tag_string_to_list(form_data.get('tags') as string);
 
-        console.log("tag_list = ", tag_list);
-
-        form_data.set('tags', tag_list.join(","));
 
         console.log("Creation2 data -- ");
         form_data.forEach((v, k) => {

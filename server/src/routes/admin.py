@@ -67,13 +67,13 @@ def update_bookmark(bid : int, data : requestUpdateBookmark) :
         bkm = Bookmark.get_or_none(Bookmark.bid == bid)
 
         if bkm is None :
-            raise HTTPException(500, f"Bookmark id {bid} does not exist")
+            raise HTTPException(404, f"Bookmark id {bid} does not exist")
 
         need_save = False
         if data.url is not None :
             old_bkm = Bookmark.get_or_none(Bookmark.url == data.url)
             if old_bkm is not None :
-                raise HTTPException(500, f"url `{data.url}` already exists.")
+                raise HTTPException(409, f"url `{data.url}` already exists.")
             need_save = True
             bkm.url = data.url
         if data.title is not None :
