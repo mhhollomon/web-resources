@@ -1,6 +1,13 @@
 import { createSignal, createUniqueId, Show } from "solid-js";
 
-export default function CreateDialog() {
+import { plus_lg as plus_icon } from "@styleworks/ui-solid/icons.tsx"
+import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
+
+type CreateDialogProps = {
+    classes? : string | string[];
+}
+
+export default function CreateDialog({classes} : CreateDialogProps) {
     const [message, set_message] = createSignal<string|undefined>(undefined);
 
     let dialogRef!: HTMLDialogElement;
@@ -68,9 +75,6 @@ export default function CreateDialog() {
             set_message("Create didn't happen : " + response.statusText);
         }
 
-
-
-
     }
 
     const url_id = createUniqueId();
@@ -80,9 +84,12 @@ export default function CreateDialog() {
 
 
     return (<>
-        <button class="btn vrnt-brand" onClick={() => openDialog(dialogRef)}>+</button>
-        <dialog class="float-dialog" ref={(e) => (dialogRef = e)} onClose={() => closeDialog(dialogRef)}>
-            <header><span class="fs-3 .normal">Create Bookmark</span></header>
+        <IconBtn icon={plus_icon()} classes={classes} variant="brand"
+            text="New Resource"
+            onClick={() => openDialog(dialogRef)} />
+        <dialog class="float-dialog" ref={(e) => (dialogRef = e)}
+                onClose={() => closeDialog(dialogRef)}>
+            <header><span class="fs-3 normal">Create Bookmark</span></header>
             <Show when={message()} keyed>
                 {(m) => <div class="vrnt-danger">{m}</div>}
             </Show>

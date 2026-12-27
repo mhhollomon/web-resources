@@ -23,6 +23,9 @@ importers:
       '@styleworks/ui-solid':
         specifier: file:../../styleworks/ui-solid
         version: file:../../styleworks/ui-solid(@solidjs/web@2.0.6(solid-js@2.0.6))(sass@1.109.0)(solid-js@2.0.6)
+      radashi:
+        specifier: ^13.1.2
+        version: 13.1.2
       solid-js:
         specifier: ^2.0.6
         version: 2.0.6

@@ -3,18 +3,12 @@ import { createMemo, For, Loading, Show } from "solid-js";
 import CreateDialog from "~/components/CreateDialog";
 import { useTagStore, useAdmin } from "~/store";
 
-import { trash3 } from "@styleworks/ui-solid/icons.tsx";
+import { pencil } from "@styleworks/ui-solid/icons.tsx";
 import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
 import Flex from "@styleworks/ui-solid/Flex.tsx";
+import DeleteDialog from "~/components/DeleteDialog";
+import { BookmarkType } from "~/types";
 
-type Bookmark = {
-    id: number,
-    url: string,
-    description: string,
-    title: string,
-    date_created: string,
-    tags: string[]
-};
 
 const getBookmarks = query(async (logic : string, tags : string[]) => {
     let params = `?logic=${logic}`;
@@ -22,7 +16,7 @@ const getBookmarks = query(async (logic : string, tags : string[]) => {
         params = params + '&tags=' + tags.join(',');
     }
     const response = await fetch(`/api/bookmarks${params}`);
-    return (await response.json()) as Bookmark[];
+    return (await response.json()) as BookmarkType[];
 }, "bookmarks");
 
 
@@ -41,17 +35,22 @@ export default function Bookmarks() {
     return (<Loading fallback={<div>Loading Bookmarks ...</div>}>
         <div class="w-9 ms-3">
             <Show when={is_admin()}>
-                <div class="txt-right">
-                    <CreateDialog />
-                </div>
+                <Flex  dir="row-reverse">
+                    <CreateDialog classes="flex-no-grow" />
+                </Flex>
             </Show>
 
             <For each={bookmarks()}>
                 {(bookmark) => <div class="card mt-1">
                     <div class="card-img-top px-3 pt-2 position-relative">
-                        <Flex className="justify-content-between">
+                        <Flex classes="justify-content-between">
                         <p class="card-title fs-4 pb-0 mb-0" >{bookmark.title}</p>
-                        <IconBtn icon={trash3()} />
+                        <Show when={is_admin()}>
+                            <div>
+                                <DeleteDialog bookmark={bookmark} />
+                                <IconBtn classes="d-inline-block" icon={pencil()} />
+                            </div>
+                        </Show>
                         </Flex>
                         <a class="card-subtitle mb-2 text-muted italic" target="_blank"
                             href={bookmark.url}>{bookmark.url}</a>
