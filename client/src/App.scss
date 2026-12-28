@@ -112,6 +112,7 @@
 }
 
 .float-dialog {
+    width : max(50vw, 30ch);
     border: none;
     position: fixed;
     border-radius: var(--border-radius);
@@ -161,6 +162,10 @@
 
     & input::placeholder {
         font-style: italic;
+    }
+
+    & textarea {
+        min-width : 90%;
     }
 
 }

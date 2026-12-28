@@ -70,6 +70,7 @@ export default function EditDialog({classes, bookmark, success} : EditDialogProp
 
         if (response.ok) {
             closeDialog(dialogRef);
+            set_message(undefined);
             if (success) success();
         } else {
             let text = response.statusText;

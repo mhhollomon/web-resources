@@ -1,6 +1,6 @@
 import { createSignal, createUniqueId, Show } from "solid-js";
 import { tag_string_to_list } from "~/utils";
-import { plus_lg as plus_icon } from "@styleworks/ui-solid/icons.tsx"
+import { plus_lg as plus_icon, x_circle } from "@styleworks/ui-solid/icons.tsx"
 import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
 
 type CreateDialogProps = {
@@ -13,8 +13,8 @@ export default function CreateDialog({classes, success} : CreateDialogProps) {
 
     let dialogRef!: HTMLDialogElement;
 
-    function closeDialog(e: HTMLDialogElement) {
-        e.close();
+    function closeDialog() {
+        dialogRef.close();
     }
 
     function openDialog(e: HTMLDialogElement) {
@@ -54,10 +54,21 @@ export default function CreateDialog({classes, success} : CreateDialogProps) {
         });
 
         if (response.ok) {
-            closeDialog(dialogRef);
+            closeDialog();
+            // make sure any message is cleared
+            set_message(undefined);
             if (success) success();
         } else {
-            set_message("Create didn't happen : " + response.statusText);
+            let text = response.statusText;
+            try {
+                const body = await response.json();
+                console.log("full body = ", body);
+                text = body.detail;
+            } catch {
+                console.log("Got a exception parsing response jason");
+            }
+
+            set_message("Create failed : " + text);
         }
 
     }
@@ -73,27 +84,38 @@ export default function CreateDialog({classes, success} : CreateDialogProps) {
             text="New Resource"
             onClick={() => openDialog(dialogRef)} />
         <dialog class="float-dialog" ref={(e) => (dialogRef = e)}
-                onClose={() => closeDialog(dialogRef)}>
-            <header><span class="fs-3 normal">Create Bookmark</span></header>
+                onClose={closeDialog}>
+            <header class="d-flex flex-dir-row justify-content-between">
+                <span class="fs-3 normal">Create Bookmark</span>
+                <IconBtn variant="danger" icon={x_circle()}
+                    onClick={closeDialog} />
+            </header>
             <Show when={message()} keyed>
                 {(m) => <div class="vrnt-danger">{m}</div>}
             </Show>
-            <form name="create-form" class="form-root" onSubmit={(e) => handleSubmit(e)}>
+            <form name="create-form" class="form-root"
+                    onSubmit={(e) => handleSubmit(e)}>
                 <div class="form-field">
                     <label for={url_id}>URL*</label>
                     <input type="url" id={url_id} name="url" required placeholder='URL' />
                 </div>
                 <div class="form-field">
                     <label for={title_id}>Title*</label>
-                    <input type="text" id={title_id} name="title" required placeholder='Title' />
+                    <input type="text" id={title_id} name="title"
+                        required
+                        placeholder='Title' />
                 </div>
                 <div class="form-field">
                     <label for={description_id}>Description*</label>
-                    <textarea rows={3} id={description_id} name="description" required placeholder='Description (html allowed)' />
+                    <textarea rows={3} id={description_id}
+                        name="description"
+                        required
+                        placeholder='Description (html allowed)' />
                 </div>
                 <div class="form-field">
                     <label for={tag_id}>Tags</label>
-                    <input type="text" id={tag_id} name="tags" placeholder='Tags (comma separated)' />
+                    <input type="text" id={tag_id} name="tags"
+                        placeholder='Tags (comma or space separated)' />
                 </div>
                 <button class="btn vrnt-brand" type="submit">
                     Submit
