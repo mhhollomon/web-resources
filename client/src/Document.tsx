@@ -10,7 +10,7 @@ export default function Document(props: ParentProps) {
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <link rel="icon" href="/viking-treble-clef-vector.svg" />
-        <title>Web Resources</title>
+        <title>Music Resources</title>
       </head>
       <body>{props.children}</body>
     </html>
