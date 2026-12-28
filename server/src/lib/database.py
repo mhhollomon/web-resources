@@ -23,7 +23,7 @@ class Bookmark(dbBaseModel):
     url   = CharField()
     title = CharField()
     description  = TextField()
-    date_created = DateTimeField(default=datetime.now(timezone.utc))
+    date_created = DateTimeField(default=lambda: datetime.now(timezone.utc))
 
     class Meta :
         table_name = 'bookmark'

@@ -9,9 +9,10 @@ import { tag_string_to_list } from "~/utils"
 type EditDialogProps = {
     bookmark : BookmarkType;
     classes? : string | string[];
+    success? : () => void;
 }
 
-export default function EditDialog({classes, bookmark} : EditDialogProps) {
+export default function EditDialog({classes, bookmark, success} : EditDialogProps) {
     const [message, set_message] = createSignal<string|undefined>(undefined);
 
     let dialogRef!: HTMLDialogElement;
@@ -69,6 +70,7 @@ export default function EditDialog({classes, bookmark} : EditDialogProps) {
 
         if (response.ok) {
             closeDialog(dialogRef);
+            if (success) success();
         } else {
             let text = response.statusText;
             try {

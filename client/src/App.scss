@@ -91,6 +91,7 @@
 .tag-link {
     text-decoration: underline;
     color : var(--clr-text-muted);
+    font-style: italic;
     &:hover {
         color : #000;
     }

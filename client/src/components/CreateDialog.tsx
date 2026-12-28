@@ -5,9 +5,10 @@ import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
 
 type CreateDialogProps = {
     classes? : string | string[];
+    success? : () => void;
 }
 
-export default function CreateDialog({classes} : CreateDialogProps) {
+export default function CreateDialog({classes, success} : CreateDialogProps) {
     const [message, set_message] = createSignal<string|undefined>(undefined);
 
     let dialogRef!: HTMLDialogElement;
@@ -41,12 +42,8 @@ export default function CreateDialog({classes} : CreateDialogProps) {
             url : (form_data.get('url') as string).trim(),
             title : (form_data.get('title') as string).trim(),
             description : (form_data.get('description') as string).trim(),
+            tags : tag_list // Yes, it is fine if it is empty.
         };
-
-        if (tag_list.length > 0) {
-            data = {...data, tags : tag_list };
-
-        }
 
         console.log("final data for create -- ", data);
 
@@ -58,6 +55,7 @@ export default function CreateDialog({classes} : CreateDialogProps) {
 
         if (response.ok) {
             closeDialog(dialogRef);
+            if (success) success();
         } else {
             set_message("Create didn't happen : " + response.statusText);
         }
@@ -95,7 +93,7 @@ export default function CreateDialog({classes} : CreateDialogProps) {
                 </div>
                 <div class="form-field">
                     <label for={tag_id}>Tags</label>
-                    <input type="text" id={tag_id} name="tags" required placeholder='Tags (comma separated)' />
+                    <input type="text" id={tag_id} name="tags" placeholder='Tags (comma separated)' />
                 </div>
                 <button class="btn vrnt-brand" type="submit">
                     Submit

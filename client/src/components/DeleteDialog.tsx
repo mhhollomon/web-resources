@@ -7,9 +7,10 @@ import { createSignal, Show } from "solid-js";
 type DeleteDialogProps = {
     bookmark : BookmarkType;
     classes? : string | string[];
+    success? : () => void;
 }
 
-export default function DeleteDialog({bookmark, classes} : DeleteDialogProps) {
+export default function DeleteDialog({bookmark, classes, success} : DeleteDialogProps) {
     const [message, set_message] = createSignal<string|undefined>(undefined);
 
     let dialogRef!: HTMLDialogElement;
@@ -29,6 +30,9 @@ export default function DeleteDialog({bookmark, classes} : DeleteDialogProps) {
         });
         if (response.ok) {
             closeDialog(dialogRef);
+            if (success) {
+                success();
+            }
         } else {
             set_message("Delete failed : " + response.statusText);
         }

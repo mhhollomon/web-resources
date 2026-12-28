@@ -1,17 +1,20 @@
 import { query } from "@solidjs/router";
 import { createMemo, createSignal, createUniqueId, For, Loading, Show } from "solid-js";
+import { BookmarkType } from "~/types";
 import CreateDialog from "~/components/CreateDialog";
 import EditDialog from "~/components/EditDialog";
+import DeleteDialog from "~/components/DeleteDialog";
 import { useTagStore, useAdmin } from "~/store";
 
 import Flex from "@styleworks/ui-solid/Flex.tsx";
-import DeleteDialog from "~/components/DeleteDialog";
-import { BookmarkType } from "~/types";
+import Icon from "@styleworks/ui-solid/Icon.tsx";
 import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
-import { x_circle } from "@styleworks/ui-solid/icons.tsx";
+import Toggle from "@styleworks/ui-solid/Toggle.tsx";
+import { x_circle, box_arrow_up_right } from "@styleworks/ui-solid/icons.tsx";
 
 
-const getBookmarks = query(async (logic : string, tags : string[]) => {
+const getBookmarks = query(async (logic : string, tags : string[], version : number) => {
+    // Yes, version is not use. Just there to be sure this updates.
     let params = `?logic=${logic}`;
     if (tags.length > 0) {
         params = params + '&tags=' + tags.join(',');
@@ -22,11 +25,14 @@ const getBookmarks = query(async (logic : string, tags : string[]) => {
 
 
 export default function Bookmarks() {
-    const [bk_sort, set_bk_sort] = createSignal<string>('DATE');
+    const [bk_sort, set_bk_sort] = createSignal('DATE');
+    const [version, set_version] = createSignal(1);
+    const [show_url, set_show_url] = createSignal(false);
     const [ search_term, set_search_term ] = createSignal<string | undefined>(undefined);
+
     const { tag_store, setStore } = useTagStore();
     const { is_admin} = useAdmin();
-    const bookmarks = createMemo(() => getBookmarks(tag_store.tag_logic, tag_store.tag_list));
+    const bookmarks = createMemo(() => getBookmarks(tag_store.tag_logic, tag_store.tag_list, version()));
 
     const date_sort_id = createUniqueId();
     const title_sort_id = createUniqueId();
@@ -41,6 +47,10 @@ export default function Bookmarks() {
             b.tag_list.length = 0;
             b.tag_list.push(tag);
         })
+    }
+
+    async function bookmarkChanged() {
+        set_version((d) => d = d+1);
     }
 
     function setSort(e: Event & {
@@ -61,7 +71,8 @@ export default function Bookmarks() {
         const st = search_term();
         if (st !== undefined) {
             filtered = bookmarks().filter(b =>
-                b.title.toLocaleLowerCase().includes(st) || b.description.toLocaleLowerCase().includes(st)
+                b.title.toLocaleLowerCase().includes(st) ||
+                    b.description.toLocaleLowerCase().includes(st)
             );
         }
         return filtered.toSorted((a, b) => {
@@ -94,9 +105,14 @@ export default function Bookmarks() {
 
     }
 
+    function toggleHandler(new_state : boolean) : void {
+        set_show_url(new_state);
+    }
+
     return (<Loading fallback={<div>Loading Bookmarks ...</div>}>
         <div class="w-9 ms-3">
             <Flex dir="row" justify="between" classes="align-items-center">
+
                 <Flex dir="row" gap={2} classes="align-items-center">
                     <div>Sort</div>
                     <div>
@@ -120,42 +136,56 @@ export default function Bookmarks() {
                     <Flex classes="ps-3 align-items-center">
                         <label for={search_id} class="me-2">Search</label>
                         <input type="text" ref={(e) => { search_ref = e}}
-                            id={search_id} onChange={(e) => text_type(e)} />
+                            id={search_id}
+                            onChange={(e) => text_type(e)} />
                         <IconBtn icon={x_circle()} onClick={clear_search} />
                     </Flex>
+                    <Toggle state={show_url()} title="Show URL" onStateChange={toggleHandler} />
                 </Flex>
+
                 <Show when={is_admin()} fallback={<div style={{'min-height': '40px'}} />}>
                     <Flex>
-                        <CreateDialog classes="flex-no-grow" />
+                        <CreateDialog classes="flex-no-grow" success={bookmarkChanged}/>
                     </Flex>
                 </Show>
             </Flex>
 
 
-            <For each={sorted_bookmarks()} fallback={<div class="fs-3">No items found</div>}>
+            <For each={sorted_bookmarks()}
+                    fallback={<div class="fs-3">No items found</div>}>
                 {(bookmark) => <div class="card mt-1">
                     <div class="card-img-top px-3 pt-2 position-relative">
                         <Flex classes="justify-content-between">
-                        <p class="card-title fs-4 pb-0 mb-0" >{bookmark.title}</p>
+                        <a class="card-title fs-4 pb-0 mb-0" target="_blank"
+                                href={bookmark.url}>
+                            {bookmark.title}
+                            <Icon icon={box_arrow_up_right()}
+                                size="0.75rem" classes="ms-2"/>
+                        </a>
                         <Show when={is_admin()}>
                             <div>
-                                <EditDialog bookmark={bookmark} />
-                                <DeleteDialog bookmark={bookmark} />
+                                <EditDialog bookmark={bookmark} success={bookmarkChanged} />
+                                <DeleteDialog bookmark={bookmark} success={bookmarkChanged}/>
                             </div>
                         </Show>
                         </Flex>
-                        <a class="card-subtitle mb-2 text-muted italic" target="_blank"
-                            href={bookmark.url}>{bookmark.url}</a>
+                        <Show when={show_url()}>
+                            <a class="card-subtitle mb-2 text-muted italic" target="_blank"
+                                href={bookmark.url}>{bookmark.url}</a>
+                        </Show>
                     </div>
                     <div class="card-body pb-0">
                         <p class="card-text" innerHTML={bookmark.description} />
                         <p class="mb-0 ps-2">
 
                             <For each={bookmark.tags}>
-                                {(tag) => <a class="tag-link text-black txt-muted italic me-2 cursor-arrow"
+                                {(tag) => <a class="tag-link me-2 cursor-arrow"
                                     onClick={() => filterTag(tag)}>{tag}</a>}
                             </For>
 
+                            <Show when={is_admin()}>
+                                <span class="italic txt-muted fs-6">({bookmark.date_created.substring(0, 19)})</span>
+                            </Show>
                         </p>
                     </div>
                 </div>}
