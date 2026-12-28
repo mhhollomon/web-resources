@@ -17,3 +17,6 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - solid-js
   - '@solidjs/*'
+
+skills:
+  dirs: []
