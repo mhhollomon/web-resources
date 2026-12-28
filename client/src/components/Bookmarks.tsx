@@ -132,7 +132,7 @@ export default function Bookmarks() {
             </Flex>
 
 
-            <For each={sorted_bookmarks()}>
+            <For each={sorted_bookmarks()} fallback={<div class="fs-3">No items found</div>}>
                 {(bookmark) => <div class="card mt-1">
                     <div class="card-img-top px-3 pt-2 position-relative">
                         <Flex classes="justify-content-between">
