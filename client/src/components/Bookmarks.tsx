@@ -60,7 +60,9 @@ export default function Bookmarks() {
 
         const st = search_term();
         if (st !== undefined) {
-            filtered = bookmarks().filter(b => b.title.toLocaleLowerCase().includes(st));
+            filtered = bookmarks().filter(b =>
+                b.title.toLocaleLowerCase().includes(st) || b.description.toLocaleLowerCase().includes(st)
+            );
         }
         return filtered.toSorted((a, b) => {
             return ((bk_sort() === 'DATE') ?
@@ -80,13 +82,16 @@ export default function Bookmarks() {
         if (term.length == 0) {
             set_search_term(undefined);
         } else {
-            set_search_term(term);
+            set_search_term(term.toLocaleLowerCase());
         }
     }
 
     function clear_search() {
-        if (search_ref)
+        if (search_ref) {
             search_ref.value = '';
+            set_search_term(undefined);
+        }
+
     }
 
     return (<Loading fallback={<div>Loading Bookmarks ...</div>}>
@@ -95,14 +100,18 @@ export default function Bookmarks() {
                 <Flex dir="row" gap={2} classes="align-items-center">
                     <div>Sort</div>
                     <div>
-                        <input type="radio" class="me-1" name="bk-sort" id={date_sort_id} autocomplete="off" value="DATE"
+                        <input type="radio" class="me-1" name="bk-sort" id={date_sort_id}
+                            autocomplete="off"
+                            value="DATE"
                             checked={bk_sort() === 'DATE'}
                             onChange={(e) => setSort(e)}
                             />
                         <label for={date_sort_id}>Date</label>
                     </div>
                     <div>
-                        <input type="radio" class="me-1" name="bk-sort" id={title_sort_id} autocomplete="off" value="TITLE"
+                        <input type="radio" class="me-1" name="bk-sort" id={title_sort_id}
+                            autocomplete="off"
+                            value="TITLE"
                             checked={bk_sort() === 'TITLE'}
                             onChange={(e) => setSort(e)}
                             />
@@ -110,7 +119,8 @@ export default function Bookmarks() {
                     </div>
                     <Flex classes="ps-3 align-items-center">
                         <label for={search_id} class="me-2">Search</label>
-                        <input type="text" ref={(e) => { search_ref = e}} id={search_id} onChange={(e) => text_type(e)} />
+                        <input type="text" ref={(e) => { search_ref = e}}
+                            id={search_id} onChange={(e) => text_type(e)} />
                         <IconBtn icon={x_circle()} onClick={clear_search} />
                     </Flex>
                 </Flex>

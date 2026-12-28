@@ -89,7 +89,7 @@ export default function EditDialog({classes, bookmark} : EditDialogProps) {
     const description_id = createUniqueId();
     const tag_id = createUniqueId();
 
-    const class_list = concat("d-inline-block", classes);
+    const class_list = concat("d-inline-flex", classes);
 
     return (<>
         <IconBtn icon={pencil()} classes={class_list}

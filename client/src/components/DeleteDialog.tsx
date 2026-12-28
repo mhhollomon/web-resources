@@ -34,7 +34,7 @@ export default function DeleteDialog({bookmark, classes} : DeleteDialogProps) {
         }
     }
 
-    const class_list = concat("d-inline-block", classes);
+    const class_list = concat("d-inline-flex", classes);
     return (<>
         <IconBtn classes={class_list} icon={trash3()}
                 onClick={() => openDialog(dialogRef)}/>
