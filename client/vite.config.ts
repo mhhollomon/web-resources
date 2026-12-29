@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import solid from '@solidjs/vite-plugin';
 import path from "path";
 import { buildInfo } from "@mgcrea/vite-plugin-build-info";
+import pluginPurgeCss from "vite-plugin-purgecss-updated-v5";
 
 
 export default defineConfig({
@@ -16,6 +17,7 @@ export default defineConfig({
     plugins: [
         solid({ start: true, diagnostics: false, ssr: false }),
         buildInfo(),
+        pluginPurgeCss(),
     ],
     server: {
         port: 3000,
@@ -29,5 +31,10 @@ export default defineConfig({
     build: {
         target: 'esnext',
         assetsInlineLimit: 0,
-    }
+        cssMinify: 'lightningcss',
+    },
+    css: {
+        // Don't add target list so that no css transile is done.
+        transformer: 'lightningcss',
+    },
 });

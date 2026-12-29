@@ -4,6 +4,7 @@ import { BookmarkType } from "~/types";
 import CreateDialog from "~/components/CreateDialog";
 import EditDialog from "~/components/EditDialog";
 import DeleteDialog from "~/components/DeleteDialog";
+import SearchInfo from "~/components/SearchInfo";
 import { useTagStore, useAdmin } from "~/store";
 
 import Flex from "@styleworks/ui-solid/Flex.tsx";
@@ -11,6 +12,7 @@ import Icon from "@styleworks/ui-solid/Icon.tsx";
 import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
 import Toggle from "@styleworks/ui-solid/Toggle.tsx";
 import { x_circle, box_arrow_up_right } from "@styleworks/ui-solid/icons.tsx";
+import { bookmark_matches } from "~/utils";
 
 
 const getBookmarks = query(async (logic : string, tags : string[], version : number) => {
@@ -70,10 +72,7 @@ export default function Bookmarks() {
 
         const st = search_term();
         if (st !== undefined) {
-            filtered = bookmarks().filter(b =>
-                b.title.toLocaleLowerCase().includes(st) ||
-                    b.description.toLocaleLowerCase().includes(st)
-            );
+            filtered = bookmarks().filter(b => bookmark_matches(b, st));
         }
         return filtered.toSorted((a, b) => {
             return ((bk_sort() === 'DATE') ?
@@ -110,7 +109,7 @@ export default function Bookmarks() {
     }
 
     return (<Loading fallback={<div>Loading Bookmarks ...</div>}>
-        <div class="w-9 ms-3">
+        <div class="w-10 ms-3">
             <Flex dir="row" justify="between" classes="align-items-center">
 
                 <Flex dir="row" gap={2} classes="align-items-center">
@@ -134,11 +133,12 @@ export default function Bookmarks() {
                         <label for={title_sort_id}>Title</label>
                     </div>
                     <Flex classes="ps-3 align-items-center">
-                        <label for={search_id} class="me-2">Search</label>
+                        <label for={search_id} >Search</label>
+                        <SearchInfo />
                         <input type="text" ref={(e) => { search_ref = e}}
                             id={search_id}
                             onChange={(e) => text_type(e)} />
-                        <IconBtn icon={x_circle()} onClick={clear_search} />
+                        <IconBtn icon={x_circle()} classes="bg-inherit" onClick={clear_search} />
                     </Flex>
                     <Toggle state={show_url()} title="Show URL" onStateChange={toggleHandler} />
                 </Flex>

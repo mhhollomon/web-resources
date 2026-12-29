@@ -1,3 +1,5 @@
+import re
+
 from fastapi import APIRouter, HTTPException
 
 open_router = APIRouter()
@@ -11,6 +13,7 @@ class bookMarkItem(pyBaseModel):
     url : str
     date_created : str
     description : str
+    clean_desc : str
     title : str
     tags : list[str]
 
@@ -18,6 +21,21 @@ class tagItem(pyBaseModel) :
     id : int
     name : str
     count : int
+
+def clean_string(input : str) -> str :
+    # Try to strip html tags
+    output = re.sub('<[^<]+?>', '', input)
+
+    # Remove some punctuation we're likely to find.
+    # not sure about single-quote since it might be an apostophe.
+    # "we're" and "were" are different.
+    # Good enough for now.
+    output = re.sub(r'[,.`"\'\\/:;]', ' ', output)
+
+    # collapse spaces, tabs, nl, etc into a single space.
+    output = re.sub(r'\s+', ' ', output, flags=re.S)
+
+    return output.lower()
 
 @open_router.get("/bookmarks", response_model=list[bookMarkItem])
 def get_bookmarks(tags: str | None = None, logic : str | None = None):
@@ -43,6 +61,7 @@ def get_bookmarks(tags: str | None = None, logic : str | None = None):
         {'id' : b.bid,
          'url' : b.url,
          'description' : b.description,
+         'clean_desc'  : clean_string(b.description),
          'title' : b.title,
          'date_created' : b.date_created.isoformat(),
          'tags':[t.name for t in b.tags]} for b in bookmarks # type: ignore
