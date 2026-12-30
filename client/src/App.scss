@@ -25,7 +25,7 @@
 
 @media only screen and (max-width: 435px) {
     .header-title {
-        font-size: 35px;
+        font-size: 25px;
     }
 }
 
@@ -59,6 +59,25 @@
     display : grid;
     grid-template-columns: 6ch 10ch 10ch;
     gap: 2px;
+    @media only screen and (max-width: 435px) {
+        display: none;
+    }
+
+}
+
+.tag-option-actions {
+    display : block;
+    @media only screen and (max-width: 435px) {
+        display: none;
+    }
+}
+
+.tag-container {
+    display : block;
+    @media only screen and (max-width: 435px) {
+        display: none;
+    }
+
 }
 
 /*********************************************************************
@@ -72,6 +91,16 @@
 /*********************************************************************
                                   Bookmarks
 **********************************************************************/
+.bookmark-container {
+    width : 83.33%;
+    margin-inline-start: calc(var(--spacer) * 2);
+
+    @media only screen and (max-width: 435px) {
+        width: 98vw;
+        margin-inine : auto;
+    }
+
+}
 .card {
     border : 1px solid lightgray;
     border-radius: 10px;

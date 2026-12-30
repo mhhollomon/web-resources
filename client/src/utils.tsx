@@ -64,7 +64,6 @@ class SearchTerm {
             check = (full_text(bookmark).includes(this.term) || bookmark.tags.includes(this.term));
 
         }
-        console.log("")
         return this.invert !== check;
 
     }

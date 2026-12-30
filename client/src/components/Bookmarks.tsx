@@ -154,7 +154,7 @@ export default function Bookmarks() {
     }
 
     return (<Loading fallback={<div>Loading Bookmarks ...</div>}>
-        <div class="w-10 ms-3">
+        <div class="bookmark-container">
             <Flex dir="row" justify="between" classes="align-items-center">
 
                 <Flex dir="row" gap={2} classes="align-items-center">

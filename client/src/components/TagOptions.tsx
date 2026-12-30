@@ -84,7 +84,7 @@ export default function TagOptions() {
         </div>
 
         {/* Clear / Reset  */}
-        <div class="d-flex mb-4">
+        <div class="d-flex mb-4 tag-option-actions">
             <div>
                 <button class="btn vrnt-brand ms-4 me-5" onClick={() => clearTags()}>Clear</button>
             </div>
