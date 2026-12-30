@@ -1,4 +1,4 @@
-import { query } from "@solidjs/router";
+import { query, useSearchParams } from "@solidjs/router";
 import { createMemo, createSignal, createUniqueId, For, Loading, Show } from "solid-js";
 import { BookmarkType } from "~/types";
 import CreateDialog from "~/components/CreateDialog";
@@ -27,10 +27,31 @@ const getBookmarks = query(async (logic : string, tags : string[], version : num
 
 
 export default function Bookmarks() {
+    const [url_params, set_url_params] = useSearchParams();
+
+    // How the bookmarks need to be sorted (DATE or TITLE)
     const [bk_sort, set_bk_sort] = createSignal('DATE');
+
+    // Used to signal that an edit, create, or delete has happened
+    // and the bookmarks need to be refreshed from the server.
     const [version, set_version] = createSignal(1);
+
+    // Does the user want to see the actual URL in the bookmark list ?
     const [show_url, set_show_url] = createSignal(false);
-    const [ search_term, set_search_term ] = createSignal<string | undefined>(undefined);
+
+    // Projection from the url search paramters to get the search string.
+    // There is currently a bug (https://github.com/solidjs/solid-router/issues/760)
+    // that casues this to spew a warning. Hopefully fixed soon.
+    // const search_term = createMemo<string|undefined>(() => { const s = url_params.s
+    //     if (Array.isArray(s)) return s[0];
+    //     else return s;
+    //  });
+
+    function search_term() : string | undefined {
+        const s = url_params.s
+        if (Array.isArray(s)) return s[0];
+        else return s;
+    }
 
     const { tag_store, setStore } = useTagStore();
     const { is_admin} = useAdmin();
@@ -40,23 +61,21 @@ export default function Bookmarks() {
     const title_sort_id = createUniqueId();
     const search_id = createUniqueId();
 
-    let search_ref! : HTMLInputElement;
-
-    // Error Dialog
+    // ---- Search Error Dialog
     const [err_data, set_err_data] =
         createSignal<ParseError | undefined>(undefined,  {
                                     ownedWrite: true,
                                     });
-    let dialogRef! : HTMLDialogElement;
+    let searchErrorDialogRef! : HTMLDialogElement;
 
 
-    function closeDialog() {
-        dialogRef.close();
+    function closeSearchErrorDialog() {
+        searchErrorDialogRef.close();
         set_err_data(undefined);
     }
 
-    function openDialog() {
-        dialogRef.showModal();
+    function openSearchErrorDialog() {
+        searchErrorDialogRef.showModal();
     }
 
 
@@ -70,6 +89,8 @@ export default function Bookmarks() {
         })
     }
 
+    // Used to signal that a delete, edit, or create happened
+    // and the system needs to re-read the bookmarks from the server.
     async function bookmarkChanged() {
         set_version((d) => d = d+1);
     }
@@ -81,7 +102,7 @@ export default function Bookmarks() {
 
         if (e.target.checked) {
             const logic = e.target.value.toUpperCase();
-            console.log("Setting tag sort to " + logic)
+            console.log("Setting bookmark sort to " + logic)
             set_bk_sort(logic);
         }
     }
@@ -96,7 +117,7 @@ export default function Bookmarks() {
             } catch (e) {
                 if (e instanceof ParseError) {
                     set_err_data(e);
-                    openDialog();
+                    openSearchErrorDialog();
                 } else
                     throw e
             }
@@ -110,6 +131,7 @@ export default function Bookmarks() {
         });
     }
 
+    // Handles updates in the Search input box.
     function text_type(e : Event & {
     currentTarget: HTMLInputElement;
     target: HTMLInputElement; } ) {
@@ -117,18 +139,15 @@ export default function Bookmarks() {
         console.log("search term = ", e.currentTarget.value);
         const term = e.currentTarget.value.trim();
         if (term.length == 0) {
-            set_search_term(undefined);
+            set_url_params({ s : undefined })
         } else {
-            set_search_term(term.toLocaleLowerCase());
+            set_url_params({ s : term })
         }
     }
 
     function clear_search() {
-        if (search_ref) {
-            search_ref.value = '';
-            set_search_term(undefined);
-            set_err_data(undefined);
-        }
+        set_url_params({ s : undefined })
+        set_err_data(undefined);
 
     }
 
@@ -163,8 +182,9 @@ export default function Bookmarks() {
                     <Flex classes="ps-3 align-items-center">
                         <label for={search_id} >Search</label>
                         <SearchInfo />
-                        <input type="text" ref={(e) => { search_ref = e}}
+                        <input type="text"
                             id={search_id}
+                            value={search_term()}
                             onChange={(e) => text_type(e)} />
                         <IconBtn icon={x_circle()} classes="bg-inherit" onClick={clear_search} />
                     </Flex>
@@ -221,11 +241,11 @@ export default function Bookmarks() {
 
         </div>
         {/* Dialog for handling search errors */}
-        <dialog class="float-dialog" ref={(e) => {dialogRef = e}} onClose={closeDialog}>
+        <dialog class="float-dialog" ref={(e) => {searchErrorDialogRef = e}} onClose={closeSearchErrorDialog}>
             <header class="d-flex flex-dir-row justify-content-between">
                 <span class="fs-3 normal">Search Error!</span>
                 <IconBtn variant="danger" icon={x_circle()}
-                    onClick={closeDialog} />
+                    onClick={closeSearchErrorDialog} />
             </header>
             <main class="mt-2">
                 <p>{err_data()?.message}</p>

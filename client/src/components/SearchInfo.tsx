@@ -33,14 +33,23 @@ export default function SearchInfo() {
                     So, <samp>mark</samp> will match "mark", "marks", "marker", "remark", etc.
                 </p>
                 <p>For tags, the search is exact.</p>
-                <p><samp>`foo bar`</samp> (terms separated by spaces)
+                <p><samp>foo bar</samp> (terms separated by spaces)
                     searchs for bookmarks that contain both terms. It does not
                     matter where they are located - one can be in title and the
                     other in the tags for instance. Nor does it matter the order
                     in which they appear.
                 </p>
-                <p><samp>`"foo bar"`</samp> (terms surrounded by double quotes)
+                <p><samp>"foo bar"</samp> (terms surrounded by double quotes)
                 searches for bookmarks that contain that exact string.
+                </p>
+                <p>
+                    Search for a term can be limited to the tags using <samp>tag:</samp>.
+                    The term must directly follow the prefix with no
+                    spaces - <samp>tag:foo</samp>
+                </p>
+                <p><samp>tag: foo</samp> is an error.</p>
+                <p>Only the first term is modified. <samp>tag:foo bar</samp> will search
+                for `foo` in the tags but `bar` can appear anywhere (tags, title, or description).
                 </p>
             </main>
         </dialog>

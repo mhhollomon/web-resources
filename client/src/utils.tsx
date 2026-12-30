@@ -18,6 +18,10 @@ export function tag_string_to_list(tag_string : string | null | undefined ) : st
 }
 
 
+/*********************************************************
+ * Searching
+ *********************************************************/
+
 export class ParseError {
     message : string;
     position : number;
@@ -27,27 +31,121 @@ export class ParseError {
     }
 }
 
-function parse_search_fn(input : string) : string[] {
+type TargetType = "tag" | "any";
+type SearchOperator = "or" | "and";
+
+const full_text = memo((b : BookmarkType) => {
+    return b.title.toLocaleLowerCase() + (b.clean_desc ? '\x1F' + b.clean_desc : '');
+}, { ttl : 30000 /* 30 seconds */ });
+
+class SearchTerm {
+    term : string;
+    target : TargetType;
+
+    constructor(term : string, target : TargetType = "any") {
+        this.term = term;
+        this.target = target;
+    }
+
+    matches(bookmark : BookmarkType) : boolean {
+        if (this.target === "tag") {
+            return bookmark.tags.includes(this.term);
+        } else {
+            return (full_text(bookmark).includes(this.term) || bookmark.tags.includes(this.term));
+        }
+    }
+}
+
+class SearchExpr {
+    operator : SearchOperator;
+    terms : (SearchTerm | SearchExpr) [] = [];
+    constructor(op : SearchOperator = "and") {
+        this.operator = op;
+    }
+    matches(bookmark : BookmarkType) : boolean {
+        let retval = this.operator === "and";
+
+        this.terms.forEach((t) => {
+            const new_bool = t.matches(bookmark);
+            retval = (this.operator === "and") ?
+                (retval && new_bool) :
+                (retval || new_bool);
+
+        });
+
+        return retval;
+    }
+
+}
+
+function parse_search_fn(input : string) : SearchExpr {
+
     let term = input.toLocaleLowerCase();
-    const output_terms : string[] = [];
     let position = 0;
+    let in_tag = false;
+
+    function consume(m : RegExpExecArray) {
+        term = term.substring(m[0].length);
+        position += m[0].length;
+    }
+
+    const retval = new SearchExpr();
+
     while (term.length > 0) {
         //console.log(`loop top pos = ${position}, term = ${term}`);
+        let match : RegExpExecArray | null = null;
 
-        // Check for a alphanumeric term
-        let match = /^[a-zA-Z0-9_\-]+/.exec(term);
+        if (in_tag) {
+
+            // Check for an alphanumeric term
+            match = /^[a-zA-Z0-9_\-]+/.exec(term);
+            if (match) {
+                retval.terms.push(new SearchTerm(match[0], 'tag'));
+                consume(match);
+                in_tag = false;
+                continue;
+            }
+
+            match = /^"[^"]+?"/.exec(term);
+            if (match) {
+                // Remove the double quotes
+                const new_term = match[0].substring(1, match[0].length-1);
+                retval.terms.push(new SearchTerm(new_term));
+                consume(match);
+                in_tag = false;
+                continue;
+            } else if (term[0] === '"') {
+                throw new ParseError(
+                    `Unclosed double quote started at position ${position}`,
+                    position);
+            } else {
+                throw new ParseError(
+                    `Missing search term after 'tag:' specifier at position ${position}`,
+                    position
+                )
+            }
+
+        }
+
+        match = /^tag:/.exec(term);
         if (match) {
-            output_terms.push(match[0]);
-            term = term.substring(match[0].length);
-            position += match[0].length;
+            consume(match);
+            in_tag = true;
+            continue;
+        }
+
+        // Check for an alphanumeric term
+        match = /^[a-zA-Z0-9_\-]+/.exec(term);
+        if (match) {
+            retval.terms.push(new SearchTerm(match[0]));
+            consume(match);
             continue;
         }
 
         // Skip spaces
         match = /^\s+/.exec(term);
         if (match) {
-            term = term.substring(match[0].length);
-            position += match[0].length;
+            consume(match);
             continue;
         }
 
@@ -56,9 +154,8 @@ function parse_search_fn(input : string) : string[] {
         if (match) {
             // Remove the double quotes
             const new_term = match[0].substring(1, match[0].length-1);
-            output_terms.push(new_term);
-            term = term.substring(match[0].length);
-            position += match[0].length;
+            retval.terms.push(new SearchTerm(new_term));
+            consume(match);
             continue;
         } else if (term[0] === '"') {
             throw new ParseError(
@@ -71,27 +168,13 @@ function parse_search_fn(input : string) : string[] {
             position);
     }
 
-    console.log("parse return = ", output_terms)
+    console.log("parse return = ", retval);
 
-    return output_terms;
+    return retval;
 }
 
 const parse_search = memo(parse_search_fn, { ttl : 300 });
 
 export function bookmark_matches(b : BookmarkType, term : string) : boolean {
-
-    // use non-printable to separate them so it can't be put into the search string.
-    const full_text = b.title.toLocaleLowerCase() + (b.clean_desc ? '\x1F' + b.clean_desc : '');
-    //console.log("bookmark for match = ", b);
-    //console.log("full_text = ", full_text);
-    let matches = true;
-    parse_search(term).forEach(e => {
-        const e_match = (full_text.includes(e) || b.tags.includes(e));
-        //console.log(`filter -- subterm = ${e}, e_match = ${e_match}`);
-        matches = matches && e_match;
-
-    });
-
-    return matches;
-
+    return parse_search(term).matches(b);
 }
