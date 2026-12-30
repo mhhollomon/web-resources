@@ -1,5 +1,4 @@
 import { action, createContext, createStore, useContext } from "solid-js";
-import { Bookmark } from "~/types";
 
 type TagStore = {
     tag_logic : string;
@@ -31,7 +30,7 @@ export function createAdminStore() {
     const [admin_store, set_admin] = createStore<AdminStore>(
         async () => {
             const r = await fetch("/api/is_admin").then((r)=> r.json());
-            console.log("fetching is_admin --- ", r);
+            //console.log("fetching is_admin --- ", r);
             return r as AdminStore;
         }
     )

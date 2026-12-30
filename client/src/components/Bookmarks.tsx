@@ -12,7 +12,7 @@ import Icon from "@styleworks/ui-solid/Icon.tsx";
 import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
 import Toggle from "@styleworks/ui-solid/Toggle.tsx";
 import { x_circle, box_arrow_up_right } from "@styleworks/ui-solid/icons.tsx";
-import { bookmark_matches } from "~/utils";
+import { bookmark_matches, ParseError } from "~/utils";
 
 
 const getBookmarks = query(async (logic : string, tags : string[], version : number) => {
@@ -41,6 +41,25 @@ export default function Bookmarks() {
     const search_id = createUniqueId();
 
     let search_ref! : HTMLInputElement;
+
+    // Error Dialog
+    const [err_data, set_err_data] =
+        createSignal<ParseError | undefined>(undefined,  {
+                                    ownedWrite: true,
+                                    });
+    let dialogRef! : HTMLDialogElement;
+
+
+    function closeDialog() {
+        dialogRef.close();
+        set_err_data(undefined);
+    }
+
+    function openDialog() {
+        dialogRef.showModal();
+    }
+
+
 
     function filterTag(tag : string) : void {
         // Set the list of tags to filter on when a tag
@@ -72,7 +91,15 @@ export default function Bookmarks() {
 
         const st = search_term();
         if (st !== undefined) {
-            filtered = bookmarks().filter(b => bookmark_matches(b, st));
+            try {
+                filtered = bookmarks().filter(b => bookmark_matches(b, st));
+            } catch (e) {
+                if (e instanceof ParseError) {
+                    set_err_data(e);
+                    openDialog();
+                } else
+                    throw e
+            }
         }
         return filtered.toSorted((a, b) => {
             return ((bk_sort() === 'DATE') ?
@@ -100,6 +127,7 @@ export default function Bookmarks() {
         if (search_ref) {
             search_ref.value = '';
             set_search_term(undefined);
+            set_err_data(undefined);
         }
 
     }
@@ -192,6 +220,21 @@ export default function Bookmarks() {
             </For>
 
         </div>
+        {/* Dialog for handling search errors */}
+        <dialog class="float-dialog" ref={(e) => {dialogRef = e}} onClose={closeDialog}>
+            <header class="d-flex flex-dir-row justify-content-between">
+                <span class="fs-3 normal">Search Error!</span>
+                <IconBtn variant="danger" icon={x_circle()}
+                    onClick={closeDialog} />
+            </header>
+            <main class="mt-2">
+                <p>{err_data()?.message}</p>
+                {search_term()?.substring(0, err_data()?.position)}
+                <span class="bg-error">{search_term()?.at(err_data()?.position || 0)}</span>
+                {search_term()?.substring((err_data()?.position || 0)+1)}
+            </main>
+
+        </dialog>
 
     </Loading>);
 }

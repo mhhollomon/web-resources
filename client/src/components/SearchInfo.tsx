@@ -26,11 +26,22 @@ export default function SearchInfo() {
             <main class="mt-2">
                 <p>Titles, descriptions, and tags are searched.</p>
                 <p>Searching is done case-insensitively.</p>
-                <p>By-and-large punctuation is ignored.</p>
+                <p>By-and-large punctuation is ignored. Dashes and underbars are
+                    considered significant.
+                </p>
                 <p>For titles and descriptions, the search is substring.
                     So, <samp>mark</samp> will match "mark", "marks", "marker", "remark", etc.
                 </p>
                 <p>For tags, the search is exact.</p>
+                <p><samp>`foo bar`</samp> (terms separated by spaces)
+                    searchs for bookmarks that contain both terms. It does not
+                    matter where they are located - one can be in title and the
+                    other in the tags for instance. Nor does it matter the order
+                    in which they appear.
+                </p>
+                <p><samp>`"foo bar"`</samp> (terms surrounded by double quotes)
+                searches for bookmarks that contain that exact string.
+                </p>
             </main>
         </dialog>
 
