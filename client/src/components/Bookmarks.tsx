@@ -39,7 +39,7 @@ export default function Bookmarks() {
     // Does the user want to see the actual URL in the bookmark list ?
     const [show_url, set_show_url] = createSignal(false);
 
-    // Projection from the url search paramters to get the search string.
+    // Projection from the url search parameters to get the search string.
     // There is currently a bug (https://github.com/solidjs/solid-router/issues/760)
     // that casues this to spew a warning. Hopefully fixed soon.
     // const search_term = createMemo<string|undefined>(() => { const s = url_params.s
@@ -83,10 +83,8 @@ export default function Bookmarks() {
     function filterTag(tag : string) : void {
         // Set the list of tags to filter on when a tag
         // is clicked on in the bookmark list.
-        setStore((b) => {
-            b.tag_list.length = 0;
-            b.tag_list.push(tag);
-        })
+        set_url_params({ s : "tag:" + tag })
+
     }
 
     // Used to signal that a delete, edit, or create happened
