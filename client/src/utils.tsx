@@ -8,7 +8,7 @@ export function tag_string_to_list(tag_string : string | null | undefined ) : st
 
     let tag_list : string [] = [];
     tag_list = tag_string.split(/\s+|,/)
-                .filter(t => t !== undefined)
+                .filter(t => !!t)
                 .map(t => t.trim())
                 .filter(t => t.length > 0)
                 .toSorted();
@@ -38,21 +38,35 @@ const full_text = memo((b : BookmarkType) => {
     return b.title.toLocaleLowerCase() + (b.clean_desc ? '\x1F' + b.clean_desc : '');
 }, { ttl : 30000 /* 30 seconds */ });
 
+
+type SearchTermArgs = {
+    term: string,
+    target? : TargetType,
+    invert? : boolean
+};
+
 class SearchTerm {
     term : string;
     target : TargetType;
+    invert : boolean;
 
-    constructor(term : string, target : TargetType = "any") {
+    constructor({term, target = "any", invert  = false} : SearchTermArgs) {
         this.term = term;
         this.target = target;
+        this.invert = invert;
     }
 
     matches(bookmark : BookmarkType) : boolean {
+        let check = false;
         if (this.target === "tag") {
-            return bookmark.tags.includes(this.term);
+            check = bookmark.tags.includes(this.term);
         } else {
-            return (full_text(bookmark).includes(this.term) || bookmark.tags.includes(this.term));
+            check = (full_text(bookmark).includes(this.term) || bookmark.tags.includes(this.term));
+
         }
+        console.log("")
+        return this.invert !== check;
+
     }
 }
 
@@ -83,13 +97,63 @@ function parse_search_fn(input : string) : SearchExpr {
     let term = input.toLocaleLowerCase();
     let position = 0;
     let in_tag = false;
+    const retval = new SearchExpr();
 
-    function consume(m : RegExpExecArray) {
+    function consume(m : RegExpExecArray) : void {
         term = term.substring(m[0].length);
         position += m[0].length;
     }
 
-    const retval = new SearchExpr();
+    function try_bare_term(target : TargetType = 'any') : boolean {
+
+        // Check for an alphanumeric term
+        const match = /^!?[a-zA-Z0-9_\-]+/.exec(term);
+        if (match) {
+            let invert = false;
+            let new_match = match[0];
+            if (new_match[0] === "!") {
+                invert = true;
+                new_match = new_match.substring(1);
+
+            }
+            retval.terms.push(new SearchTerm({term : new_match,
+                target : target,
+                invert: invert}));
+            consume(match);
+            return true;
+        }
+
+        return false;
+    }
+
+    function try_quote_term(target : TargetType = 'any') : boolean {
+        const match = /^!?"[^"]+?"/.exec(term);
+        if (match) {
+            let invert = false;
+            let new_match = match[0];
+
+            // Remove the ! negation
+            if (new_match[0] === "!") {
+                invert = true;
+                new_match = new_match.substring(1);
+
+            }
+            // Remove the double quotes
+            new_match = new_match.substring(1, new_match.length-1);
+            retval.terms.push(new SearchTerm({term : new_match, target : target, invert : invert}));
+
+            consume(match);
+            return true;
+        } else if (term[0] === '"') {
+            throw new ParseError(
+                `Unclosed double quote started at position ${position}`,
+                position);
+        }
+
+
+        return false;
+    }
+
 
     while (term.length > 0) {
         //console.log(`loop top pos = ${position}, term = ${term}`);
@@ -97,27 +161,9 @@ function parse_search_fn(input : string) : SearchExpr {
 
         if (in_tag) {
 
-            // Check for an alphanumeric term
-            match = /^[a-zA-Z0-9_\-]+/.exec(term);
-            if (match) {
-                retval.terms.push(new SearchTerm(match[0], 'tag'));
-                consume(match);
+            if (try_bare_term('tag') || try_quote_term('tag') ) {
                 in_tag = false;
                 continue;
-            }
-
-            match = /^"[^"]+?"/.exec(term);
-            if (match) {
-                // Remove the double quotes
-                const new_term = match[0].substring(1, match[0].length-1);
-                retval.terms.push(new SearchTerm(new_term));
-                consume(match);
-                in_tag = false;
-                continue;
-            } else if (term[0] === '"') {
-                throw new ParseError(
-                    `Unclosed double quote started at position ${position}`,
-                    position);
             } else {
                 throw new ParseError(
                     `Missing search term after 'tag:' specifier at position ${position}`,
@@ -135,12 +181,7 @@ function parse_search_fn(input : string) : SearchExpr {
         }
 
         // Check for an alphanumeric term
-        match = /^[a-zA-Z0-9_\-]+/.exec(term);
-        if (match) {
-            retval.terms.push(new SearchTerm(match[0]));
-            consume(match);
-            continue;
-        }
+        if (try_bare_term()) continue;
 
         // Skip spaces
         match = /^\s+/.exec(term);
@@ -150,18 +191,7 @@ function parse_search_fn(input : string) : SearchExpr {
         }
 
         // Double quoted string
-        match = /^"[^"]+?"/.exec(term);
-        if (match) {
-            // Remove the double quotes
-            const new_term = match[0].substring(1, match[0].length-1);
-            retval.terms.push(new SearchTerm(new_term));
-            consume(match);
-            continue;
-        } else if (term[0] === '"') {
-            throw new ParseError(
-                `Unclosed double quote started at position ${position}`,
-                position);
-        }
+        if ( try_quote_term() ) continue;
 
         throw new ParseError (
             `Unrecognized character at position ${position} in search string.`,
