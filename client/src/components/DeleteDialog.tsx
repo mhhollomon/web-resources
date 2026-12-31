@@ -1,8 +1,10 @@
-import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
-import { trash3 } from "@styleworks/ui-solid/icons.tsx";
-import { BookmarkType } from "~/types";
-import { concat } from "radashi";
 import { createSignal, Show } from "solid-js";
+import { concat } from "radashi";
+
+import { BookmarkType } from "~/types";
+
+import {IconBtn} from "@styleworks/ui-solid";
+import { trash3 } from "@styleworks/ui-solid/icons";
 
 type DeleteDialogProps = {
     bookmark : BookmarkType;

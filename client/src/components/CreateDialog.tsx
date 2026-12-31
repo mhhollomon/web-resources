@@ -1,7 +1,9 @@
 import { createSignal, createUniqueId, Show } from "solid-js";
+
 import { tag_string_to_list } from "~/utils";
-import { plus_lg as plus_icon, x_circle } from "@styleworks/ui-solid/icons.tsx"
-import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
+
+import { plus_lg as plus_icon, x_circle } from "@styleworks/ui-solid/icons";
+import {IconBtn} from "@styleworks/ui-solid";
 
 type CreateDialogProps = {
     classes? : string | string[];

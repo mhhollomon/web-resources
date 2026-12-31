@@ -1,7 +1,5 @@
 import { useTagStore } from "~/store"
 
-
-
 export default function TagOptions() {
     const { tag_store, setStore } = useTagStore()
 

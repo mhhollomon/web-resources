@@ -1,18 +1,16 @@
 import { query, useSearchParams } from "@solidjs/router";
 import { createMemo, createSignal, createUniqueId, For, Loading, Show } from "solid-js";
-import { BookmarkType } from "~/types";
+
 import CreateDialog from "~/components/CreateDialog";
 import EditDialog from "~/components/EditDialog";
 import DeleteDialog from "~/components/DeleteDialog";
 import SearchInfo from "~/components/SearchInfo";
 import { useTagStore, useAdmin } from "~/store";
-
-import Flex from "@styleworks/ui-solid/Flex.tsx";
-import Icon from "@styleworks/ui-solid/Icon.tsx";
-import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
-import Toggle from "@styleworks/ui-solid/Toggle.tsx";
-import { x_circle, box_arrow_up_right } from "@styleworks/ui-solid/icons.tsx";
 import { bookmark_matches, ParseError } from "~/utils";
+import { BookmarkType } from "~/types";
+
+import {Flex, Icon, IconBtn, Toggle} from "@styleworks/ui-solid";
+import { x_circle, box_arrow_up_right } from "@styleworks/ui-solid/icons";
 
 
 const getBookmarks = query(async (logic : string, tags : string[], version : number) => {

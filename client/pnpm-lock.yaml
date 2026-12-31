@@ -21,8 +21,8 @@ importers:
         specifier: file:../../styleworks/styles
         version: file:../../styleworks/styles(sass@1.109.0)
       '@styleworks/ui-solid':
-        specifier: file:../../styleworks/ui-solid
-        version: file:../../styleworks/ui-solid(@solidjs/web@2.0.6(solid-js@2.0.6))(sass@1.109.0)(solid-js@2.0.6)
+        specifier: file:/home/markhh/src/styleworks/ui-solid/styleworks-ui-solid-1.1.0.tgz
+        version: file:../../styleworks/ui-solid/styleworks-ui-solid-1.1.0.tgz(@solidjs/meta@2.0.0(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6))(@solidjs/router@2.0.1(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6))(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
       radashi:
         specifier: ^13.1.2
         version: 13.1.2
@@ -519,11 +519,13 @@ packages:
     peerDependencies:
       sass: ^1.108.2
 
-  '@styleworks/ui-solid@file:../../styleworks/ui-solid':
-    resolution: {directory: ../../styleworks/ui-solid, type: directory}
+  '@styleworks/ui-solid@file:../../styleworks/ui-solid/styleworks-ui-solid-1.1.0.tgz':
+    resolution: {integrity: sha512-fZ1ywWcmWrKQMpAyoPJzuXbvK13v10orcl9/NqZwDoturR/KtILz7S/hIhhIN15V8huxo7JGy3jZCV89OSit+Q==, tarball: file:../../styleworks/ui-solid/styleworks-ui-solid-1.1.0.tgz}
+    version: 1.1.0
     peerDependencies:
+      '@solidjs/meta': ^2.0.0
+      '@solidjs/router': ^2.0.1
       '@solidjs/web': ^2.0.6
-      sass: ^1.108.2
       solid-js: ^2.0.6
 
   '@tybys/wasm-util@0.11.3':
@@ -1435,11 +1437,12 @@ snapshots:
     dependencies:
       sass: 1.109.0
 
-  '@styleworks/ui-solid@file:../../styleworks/ui-solid(@solidjs/web@2.0.6(solid-js@2.0.6))(sass@1.109.0)(solid-js@2.0.6)':
+  '@styleworks/ui-solid@file:../../styleworks/ui-solid/styleworks-ui-solid-1.1.0.tgz(@solidjs/meta@2.0.0(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6))(@solidjs/router@2.0.1(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6))(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)':
     dependencies:
+      '@solidjs/meta': 2.0.0(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
+      '@solidjs/router': 2.0.1(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
       '@solidjs/web': 2.0.6(solid-js@2.0.6)
       radashi: 13.1.2
-      sass: 1.109.0
       solid-js: 2.0.6
 
   '@tybys/wasm-util@0.11.3':

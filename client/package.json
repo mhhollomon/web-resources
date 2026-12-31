@@ -28,7 +28,7 @@
     "@solidjs/router": "^2.0.1",
     "@solidjs/web": "^2.0.6",
     "@styleworks/styles": "file:../../styleworks/styles",
-    "@styleworks/ui-solid": "file:../../styleworks/ui-solid",
+    "@styleworks/ui-solid": "file:/home/markhh/src/styleworks/ui-solid/styleworks-ui-solid-1.1.0.tgz",
     "radashi": "^13.1.2",
     "solid-js": "^2.0.6"
   }

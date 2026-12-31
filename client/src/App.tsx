@@ -1,10 +1,11 @@
+import { Loading } from 'solid-js';
+
 import { Router } from './router';
 import { TagStoreContext, createTagStore } from './store';
 import { AdminContext, createAdminStore } from './store';
 import './App.scss';
 import Header from '~/components/Header';
 import Footer from '~/components/Footer';
-import { Loading } from 'solid-js';
 
 
 export default function App() {

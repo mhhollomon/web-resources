@@ -1,5 +1,5 @@
-import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
-import { question_circle, x_circle } from "@styleworks/ui-solid/icons.tsx";
+import {IconBtn} from "@styleworks/ui-solid";
+import { question_circle, x_circle } from "@styleworks/ui-solid/icons";
 
 
 export default function SearchInfo() {

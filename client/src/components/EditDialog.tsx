@@ -1,10 +1,12 @@
 import { createSignal, createUniqueId, Show } from "solid-js";
-
-import { pencil} from "@styleworks/ui-solid/icons.tsx"
-import IconBtn from "@styleworks/ui-solid/IconBtn.tsx";
-import { BookmarkType } from "~/types";
 import { concat, diff } from "radashi";
+
+import { BookmarkType } from "~/types";
 import { tag_string_to_list } from "~/utils"
+
+import { pencil} from "@styleworks/ui-solid/icons"
+import {IconBtn} from "@styleworks/ui-solid";
+
 
 type EditDialogProps = {
     bookmark : BookmarkType;
