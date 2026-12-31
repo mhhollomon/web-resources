@@ -155,9 +155,11 @@ export default function Bookmarks() {
 
     return (<Loading fallback={<div>Loading Bookmarks ...</div>}>
         <div class="bookmark-container">
+
+            {/* ------ CONTROLS ---- */}
             <Flex dir="row" justify="between" classes="align-items-center">
 
-                <Flex dir="row" gap={2} classes="align-items-center">
+                <Flex dir="row" gap={2} classes="align-items-center flex-wrap">
                     <div>Sort</div>
                     <div>
                         <input type="radio" class="me-1" name="bk-sort" id={date_sort_id}
@@ -200,7 +202,7 @@ export default function Bookmarks() {
             <For each={sorted_bookmarks()}
                     fallback={<div class="fs-3">No items found</div>}>
                 {(bookmark) => <div class="card mt-1">
-                    <div class="card-img-top px-3 pt-2 position-relative">
+                    <div class="card-img-top px-3 position-relative">
                         <Flex classes="justify-content-between">
                         <a class="card-title fs-4 pb-0 mb-0" target="_blank"
                                 href={bookmark.url}>
